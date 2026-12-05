@@ -321,7 +321,9 @@ class _LegalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return Material(
+      type: MaterialType.transparency,
+      child: ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       leading: Container(
@@ -347,6 +349,7 @@ class _LegalTile extends StatelessWidget {
             ? Icons.chevron_left_rounded
             : Icons.chevron_right_rounded,
         color: AppColors.ink400,
+      ),
       ),
     );
   }

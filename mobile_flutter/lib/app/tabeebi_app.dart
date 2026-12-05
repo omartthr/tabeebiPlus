@@ -93,6 +93,8 @@ class _TabeebiRootState extends State<TabeebiRoot> {
   RootFlow flow = RootFlow.welcome;
   MainTab tab = MainTab.home;
   StackScreen stack = StackScreen.main;
+  final List<StackScreen> _screenHistory = [];
+  final _helpKey = GlobalKey<HelpScreenState>();
   UserData? user;
   Specialty? selectedSpecialty;
   Doctor? selectedDoctor;
@@ -143,6 +145,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
       authToken = null;
       flow = RootFlow.welcome;
       stack = StackScreen.main;
+      _screenHistory.clear();
       tab = MainTab.home;
     });
   }
@@ -151,6 +154,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     setState(() {
       flow = RootFlow.main;
       stack = StackScreen.main;
+      _screenHistory.clear();
       if (nextTab != null) tab = nextTab;
     });
   }
@@ -162,6 +166,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     BookingDraft? booking,
   }) {
     setState(() {
+      if (next != stack) _screenHistory.add(stack);
       stack = next;
       selectedSpecialty = specialty ?? selectedSpecialty;
       selectedDoctor = doctor ?? selectedDoctor;
@@ -169,10 +174,43 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     });
   }
 
-  void _backToMain() => setState(() => stack = StackScreen.main);
+  bool get _canExit =>
+      !restoringSession &&
+      (flow == RootFlow.welcome ||
+          (flow == RootFlow.main &&
+              stack == StackScreen.main &&
+              tab == MainTab.home));
+
+  void _handleBack() {
+    if (restoringSession) return;
+    if (flow != RootFlow.main) {
+      setState(() {
+        flow = flow == RootFlow.otp
+            ? (pendingIsLogin ? RootFlow.login : RootFlow.register)
+            : RootFlow.welcome;
+      });
+      return;
+    }
+    if (stack == StackScreen.help &&
+        (_helpKey.currentState?.closeForm() ?? false)) {
+      return;
+    }
+    if (stack == StackScreen.confirmed) {
+      _goMain(nextTab: MainTab.appointments);
+      return;
+    }
+    setState(() {
+      if (stack != StackScreen.main) {
+        stack = _screenHistory.isEmpty
+            ? StackScreen.main
+            : _screenHistory.removeLast();
+      } else {
+        tab = MainTab.home;
+      }
+    });
+  }
 
   Widget _buildScreen() {
-
     if (flow == RootFlow.welcome) {
       return WelcomeScreen(
         currentLanguage: widget.currentLanguage,
@@ -183,7 +221,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     }
     if (flow == RootFlow.login) {
       return LoginScreen(
-        onBack: () => setState(() => flow = RootFlow.welcome),
+        onBack: _handleBack,
         api: api,
         onOtp: (phone) => setState(() {
           pendingPhone = phone;
@@ -196,7 +234,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     }
     if (flow == RootFlow.register) {
       return RegisterScreen(
-        onBack: () => setState(() => flow = RootFlow.welcome),
+        onBack: _handleBack,
         onOtp: (name, phone) => setState(() {
           pendingName = name;
           pendingPhone = phone;
@@ -208,9 +246,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     }
     if (flow == RootFlow.otp) {
       return OtpScreen(
-        onBack: () => setState(
-          () => flow = pendingIsLogin ? RootFlow.login : RootFlow.register,
-        ),
+        onBack: _handleBack,
         api: api,
         name: pendingName,
         phone: pendingPhone ?? '',
@@ -257,26 +293,26 @@ class _TabeebiRootState extends State<TabeebiRoot> {
       ),
       StackScreen.notifications => NotificationsScreen(
         repository: repository,
-        onBack: _backToMain,
+        onBack: _handleBack,
       ),
       StackScreen.doctorList => DoctorListScreen(
         specialty: selectedSpecialty ?? specialties.first,
         repository: repository,
-        onBack: _backToMain,
+        onBack: _handleBack,
         onDoctor: (doctor) =>
             _openStack(StackScreen.doctorDetail, doctor: doctor),
       ),
       StackScreen.doctorDetail => DoctorDetailScreen(
         doctor: selectedDoctor ?? doctors.first,
         repository: repository,
-        onBack: () => _openStack(StackScreen.doctorList),
+        onBack: _handleBack,
         onBook: (doctor) => _openStack(StackScreen.booking, doctor: doctor),
       ),
       StackScreen.booking => BookingScreen(
         doctor: selectedDoctor ?? doctors.first,
         repository: repository,
         patientId: user?.id,
-        onBack: () => _openStack(StackScreen.doctorDetail),
+        onBack: _handleBack,
         onConfirmed: (booking) =>
             _openStack(StackScreen.confirmed, booking: booking),
       ),
@@ -292,11 +328,12 @@ class _TabeebiRootState extends State<TabeebiRoot> {
         onDone: (nextTab) => _goMain(nextTab: nextTab),
       ),
       StackScreen.help => HelpScreen(
+        key: _helpKey,
         repository: repository,
-        onBack: _backToMain,
+        onBack: _handleBack,
       ),
       StackScreen.privacy => PrivacyScreen(
-        onBack: _backToMain,
+        onBack: _handleBack,
         onDeleteAccount: _clearSession,
       ),
     };
@@ -305,32 +342,41 @@ class _TabeebiRootState extends State<TabeebiRoot> {
   @override
   Widget build(BuildContext context) {
     if (restoringSession) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: AppColors.teal700),
+      return const PopScope<Object?>(
+        canPop: false,
+        child: Scaffold(
+          body: Center(
+            child: CircularProgressIndicator(color: AppColors.teal700),
+          ),
         ),
       );
     }
 
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 280),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.04, 0),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        );
+    return PopScope<Object?>(
+      canPop: _canExit,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _handleBack();
       },
-      child: KeyedSubtree(
-        key: ValueKey('${flow.name}_${stack.name}'),
-        child: _buildScreen(),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0.04, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          );
+        },
+        child: KeyedSubtree(
+          key: ValueKey('${flow.name}_${stack.name}'),
+          child: _buildScreen(),
+        ),
       ),
     );
   }

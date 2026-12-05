@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -39,6 +41,7 @@ class _OtpScreenState extends State<OtpScreen> {
   bool registeredForOtp = false;
   bool verified = false;
   int errorTick = 0;
+  Timer? _countdown;
 
   String get cleanPhone => widget.phone
       .replaceAll(RegExp(r'\D'), '')
@@ -58,6 +61,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   void dispose() {
+    _countdown?.cancel();
     for (final controller in digits) {
       controller.dispose();
     }
@@ -73,7 +77,8 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   void _tick() {
-    Future<void>.delayed(const Duration(seconds: 1), () {
+    _countdown?.cancel();
+    _countdown = Timer(const Duration(seconds: 1), () {
       if (!mounted || seconds <= 0) return;
       setState(() => seconds--);
       _tick();

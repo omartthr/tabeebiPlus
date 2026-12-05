@@ -511,7 +511,9 @@ class _MenuCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
-        child: Column(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
           children: tiles.map((tile) {
             final isLast = tiles.last == tile;
             return Column(
@@ -525,6 +527,7 @@ class _MenuCard extends StatelessWidget {
               ],
             );
           }).toList(),
+          ),
         ),
       ),
     );

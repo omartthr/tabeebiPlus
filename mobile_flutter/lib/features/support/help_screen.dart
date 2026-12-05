@@ -18,10 +18,10 @@ class HelpScreen extends StatefulWidget {
   final VoidCallback onBack;
 
   @override
-  State<HelpScreen> createState() => _HelpScreenState();
+  State<HelpScreen> createState() => HelpScreenState();
 }
 
-class _HelpScreenState extends State<HelpScreen> {
+class HelpScreenState extends State<HelpScreen> {
   String _view = 'main'; // 'main' or 'form'
   String _category = 'booking';
   final _subjectCtrl = TextEditingController();
@@ -29,6 +29,13 @@ class _HelpScreenState extends State<HelpScreen> {
   int? _openFaqIndex;
   bool _submitting = false;
   late Future<List<SupportTicket>> _ticketsFuture;
+
+  bool closeForm() {
+    if (_view != 'form') return false;
+    FocusScope.of(context).unfocus();
+    setState(() => _view = 'main');
+    return true;
+  }
 
   final List<Map<String, String>> _categories = [
     {'id': 'booking', 'label': 'Booking'},
@@ -155,11 +162,7 @@ class _HelpScreenState extends State<HelpScreen> {
           TopBar(
             title: _view == 'form' ? 'New complaint' : 'Help center',
             onBack: () {
-              if (_view == 'form') {
-                setState(() => _view = 'main');
-              } else {
-                widget.onBack();
-              }
+              if (!closeForm()) widget.onBack();
             },
           ),
           Expanded(
