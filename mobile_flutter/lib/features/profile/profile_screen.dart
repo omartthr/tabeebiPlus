@@ -6,6 +6,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../data/models/tabeebi_models.dart';
 import '../../data/repositories/tabeebi_repository.dart';
 import '../../app/app_route.dart'; // For MainTab enum
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -96,7 +97,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   String _formatLocalPhone(String digits) {
     if (digits.length <= 3) return digits;
-    if (digits.length <= 6) return '${digits.substring(0, 3)} ${digits.substring(3)}';
+    if (digits.length <= 6)
+      return '${digits.substring(0, 3)} ${digits.substring(3)}';
     return '${digits.substring(0, 3)} ${digits.substring(3, 6)} ${digits.substring(6)}';
   }
 
@@ -106,7 +108,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final parts = cleanName.split(RegExp(r'\s+'));
     if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first.characters.first.toUpperCase();
-    return '${parts.first.characters.first}${parts.last.characters.first}'.toUpperCase();
+    return '${parts.first.characters.first}${parts.last.characters.first}'
+        .toUpperCase();
   }
 
   String get nativeLanguageLabel {
@@ -134,234 +137,244 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: SafeArea(
         child: RefreshIndicator(
-        onRefresh: _fetchCounts,
-        color: AppColors.teal800,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 118),
-          children: [
-            Text(
-              AppLocalizations.t('profile_title'),
-              style: const TextStyle(
-                color: AppColors.ink900,
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              clipBehavior: Clip.antiAlias,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.88),
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: AppColors.ink100),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.ink900.withValues(alpha: 0.035),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Row(
+              onRefresh: _fetchCounts,
+              color: AppColors.teal800,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 118),
                 children: [
-                  // Avatar
-                  GestureDetector(
-                    onTap: _openEditName,
-                    child: Stack(
+                  Text(
+                    AppLocalizations.t('profile_title'),
+                    style: const TextStyle(
+                      color: AppColors.ink900,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  LiquidGlassSurface(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
                       children: [
-                        Container(
-                          width: 62,
-                          height: 62,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.94),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: AppColors.teal800.withValues(alpha: 0.10),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.teal800.withValues(alpha: 0.045),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
+                        // Avatar
+                        GestureDetector(
+                          onTap: _openEditName,
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: 62,
+                                height: 62,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xE6FFFFFF),
+                                      Color(0x45FFFFFF),
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.teal800.withValues(
+                                        alpha: 0.10,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  initials,
+                                  style: const TextStyle(
+                                    color: AppColors.teal800,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: 0,
+                                bottom: 0,
+                                child: Container(
+                                  width: 21,
+                                  height: 21,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.92),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.teal800.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.edit_rounded,
+                                    size: 11,
+                                    color: AppColors.teal800,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            initials,
-                            style: const TextStyle(
-                              color: AppColors.teal800,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
                         ),
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            width: 21,
-                            height: 21,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.teal800.withValues(alpha: 0.16),
-                                width: 1.2,
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.ink900,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
-                            ),
-                            child: const Icon(
-                              Icons.edit_rounded,
-                              size: 11,
-                              color: AppColors.teal800,
-                            ),
+                              Text(
+                                displayPhone,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.ink500,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              if (widget.user?.patientCode != null) ...[
+                                const SizedBox(height: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.teal800.withValues(
+                                      alpha: 0.05,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.teal800.withValues(
+                                        alpha: 0.10,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '#${widget.user!.patientCode}',
+                                    style: const TextStyle(
+                                      color: AppColors.teal800,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.ink900,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          displayPhone,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.ink500,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                        if (widget.user?.patientCode != null) ...[
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.teal800.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.teal800.withValues(alpha: 0.10),
-                              ),
-                            ),
-                            child: Text(
-                              '#${widget.user!.patientCode}',
-                              style: const TextStyle(
-                                color: AppColors.teal800,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                  const SizedBox(height: 20),
+
+                  _MenuCard(
+                    tiles: [
+                      _Tile(
+                        icon: Icons.calendar_month_rounded,
+                        title: AppLocalizations.t('my_bookings'),
+                        subtitle: _loadingCounts
+                            ? AppLocalizations.t('loading')
+                            : '${_counts?.appointments ?? 0} ${AppLocalizations.t('upcoming')}',
+                        onTap: () =>
+                            widget.onNavigateToTab(MainTab.appointments),
+                      ),
+                      _Tile(
+                        icon: Icons.file_copy_rounded,
+                        title: AppLocalizations.t('my_results'),
+                        subtitle: _loadingCounts
+                            ? AppLocalizations.t('loading')
+                            : '${_counts?.results ?? 0} ${AppLocalizations.t('reports')}',
+                        onTap: () => widget.onNavigateToTab(MainTab.results),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Account section
+                  _SectionLabel(
+                    label: AppLocalizations.t('about').toUpperCase(),
+                  ),
+                  const SizedBox(height: 8),
+                  _MenuCard(
+                    tiles: [
+                      _Tile(
+                        icon: Icons.support_agent_rounded,
+                        title: AppLocalizations.t('help_center'),
+                        onTap: widget.onHelp,
+                      ),
+                      _Tile(
+                        icon: Icons.privacy_tip_outlined,
+                        title: AppLocalizations.t('privacy'),
+                        onTap: widget.onPrivacy,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Preferences
+                  _SectionLabel(
+                    label: AppLocalizations.t('permissions').toUpperCase(),
+                  ),
+                  const SizedBox(height: 8),
+                  _MenuCard(
+                    tiles: [
+                      _Tile(
+                        icon: Icons.language_rounded,
+                        title: AppLocalizations.t('language'),
+                        rightLabel: nativeLanguageLabel,
+                        onTap: () => _showLanguagePicker(context),
+                      ),
+                      _Tile(
+                        icon: Icons.notifications_outlined,
+                        title: AppLocalizations.t('notif_title'),
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Session
+                  _MenuCard(
+                    tiles: [
+                      _Tile(
+                        icon: Icons.logout_rounded,
+                        title: AppLocalizations.t('logout'),
+                        danger: true,
+                        onTap: () => _confirmSignOut(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Text(
+                      'Tabeebi+ v1.0.0 - Kirkuk, Iraq',
+                      style: TextStyle(
+                        color: AppColors.ink400,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-
-            _MenuCard(
-              tiles: [
-                _Tile(
-                  icon: Icons.calendar_month_rounded,
-                  title: AppLocalizations.t('my_bookings'),
-                  subtitle: _loadingCounts
-                      ? AppLocalizations.t('loading')
-                      : '${_counts?.appointments ?? 0} ${AppLocalizations.t('upcoming')}',
-                  onTap: () => widget.onNavigateToTab(MainTab.appointments),
-                ),
-                _Tile(
-                  icon: Icons.file_copy_rounded,
-                  title: AppLocalizations.t('my_results'),
-                  subtitle: _loadingCounts
-                      ? AppLocalizations.t('loading')
-                      : '${_counts?.results ?? 0} ${AppLocalizations.t('reports')}',
-                  onTap: () => widget.onNavigateToTab(MainTab.results),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Account section
-            _SectionLabel(label: AppLocalizations.t('about').toUpperCase()),
-            const SizedBox(height: 8),
-            _MenuCard(
-              tiles: [
-                _Tile(
-                  icon: Icons.support_agent_rounded,
-                  title: AppLocalizations.t('help_center'),
-                  onTap: widget.onHelp,
-                ),
-                _Tile(
-                  icon: Icons.privacy_tip_outlined,
-                  title: AppLocalizations.t('privacy'),
-                  onTap: widget.onPrivacy,
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Preferences
-            _SectionLabel(label: AppLocalizations.t('permissions').toUpperCase()),
-            const SizedBox(height: 8),
-            _MenuCard(
-              tiles: [
-                _Tile(
-                  icon: Icons.language_rounded,
-                  title: AppLocalizations.t('language'),
-                  rightLabel: nativeLanguageLabel,
-                  onTap: () => _showLanguagePicker(context),
-                ),
-                _Tile(
-                  icon: Icons.notifications_outlined,
-                  title: AppLocalizations.t('notif_title'),
-                  onTap: () {},
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Session
-            _MenuCard(
-              tiles: [
-                _Tile(
-                  icon: Icons.logout_rounded,
-                  title: AppLocalizations.t('logout'),
-                  danger: true,
-                  onTap: () => _confirmSignOut(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: Text(
-                'Tabeebi+ v1.0.0 - Kirkuk, Iraq',
-                style: TextStyle(
-                  color: AppColors.ink400,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-        ),
-      ),
+          ),
     );
   }
 
@@ -496,39 +509,24 @@ class _MenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(
-          children: tiles.map((tile) {
-            final isLast = tiles.last == tile;
-            return Column(
-              children: [
-                _TileWidget(tile: tile),
-                if (!isLast)
-                  Divider(
-                    height: 1,
-                    color: AppColors.ink100.withValues(alpha: 0.86),
-                  ),
-              ],
-            );
-          }).toList(),
-          ),
-        ),
+    return LiquidGlassSurface(
+      radius: 26,
+      child: Column(
+        children: tiles.map((tile) {
+          final isLast = tiles.last == tile;
+          return Column(
+            children: [
+              _TileWidget(tile: tile),
+              if (!isLast)
+                Divider(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.56),
+                  indent: 18,
+                  endIndent: 18,
+                ),
+            ],
+          );
+        }).toList(),
       ),
     );
   }
@@ -565,23 +563,38 @@ class _TileWidget extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: tile.danger
-              ? AppColors.red100.withValues(alpha: 0.62)
-              : Colors.white.withValues(alpha: 0.72),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: tile.danger
+                ? [
+                    AppColors.red100.withValues(alpha: 0.65),
+                    Colors.white.withValues(alpha: 0.25),
+                  ]
+                : [
+                    Colors.white.withValues(alpha: 0.85),
+                    Colors.white.withValues(alpha: 0.22),
+                  ],
+          ),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: tile.danger
                 ? AppColors.red500.withValues(alpha: 0.16)
-                : AppColors.teal800.withValues(alpha: 0.10),
+                : Colors.white.withValues(alpha: 0.90),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.teal800.withValues(alpha: 0.08),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         alignment: Alignment.center,
         child: Icon(
           tile.icon,
           size: 20,
-          color: tile.danger
-              ? AppColors.red500
-              : AppColors.teal800,
+          color: tile.danger ? AppColors.red500 : AppColors.teal800,
         ),
       ),
       title: Text(
