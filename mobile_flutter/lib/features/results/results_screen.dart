@@ -17,11 +17,20 @@ class ResultsScreen extends StatefulWidget {
 class _ResultsScreenState extends State<ResultsScreen> {
   String? openId;
   late Future<List<PatientResultItem>> future;
+  bool? _wasActive;
 
   @override
   void initState() {
     super.initState();
     future = widget.repository.getResults();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (_wasActive == false && active) future = widget.repository.getResults();
+    _wasActive = active;
   }
 
   String _formatDate(String d) {

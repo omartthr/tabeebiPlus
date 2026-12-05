@@ -37,12 +37,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   PatientCounts? _counts;
   String? _editedName;
   bool _loadingCounts = true;
+  bool? _wasActive;
 
   @override
   void initState() {
     super.initState();
     _editedName = widget.user?.name;
     _fetchCounts();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (_wasActive == false && active) _fetchCounts();
+    _wasActive = active;
   }
 
   Future<void> _fetchCounts() async {

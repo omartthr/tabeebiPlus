@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const TabeebiApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Your trusted doctor, one tap away.'), findsOneWidget);
+    expect(find.text('Your trusted\ndoctor, one tap away.'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
   });
 }

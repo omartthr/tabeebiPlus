@@ -21,6 +21,14 @@ void main() {
 
   vec2 base_uv = clamp(uv - offset * 6.0, vec2(0.01), vec2(0.99));
   vec4 base = texture(u_texture_input, base_uv);
+  // Frost the surface in the refraction pass, avoiding a second backdrop pass.
+  vec2 blur_step = vec2(1.5) / u_size;
+  base = base * 0.4 + 0.15 * (
+    texture(u_texture_input, clamp(base_uv + vec2(blur_step.x, 0.0), vec2(0.01), vec2(0.99))) +
+    texture(u_texture_input, clamp(base_uv - vec2(blur_step.x, 0.0), vec2(0.01), vec2(0.99))) +
+    texture(u_texture_input, clamp(base_uv + vec2(0.0, blur_step.y), vec2(0.01), vec2(0.99))) +
+    texture(u_texture_input, clamp(base_uv - vec2(0.0, blur_step.y), vec2(0.01), vec2(0.99)))
+  );
   vec3 separated = vec3(
     texture(u_texture_input, clamp(base_uv - offset * 5.0, vec2(0.01), vec2(0.99))).r,
     base.g,

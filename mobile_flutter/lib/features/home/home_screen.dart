@@ -35,18 +35,28 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _heroTimer;
   int _heroIndex = 0;
   Appointment? _nextAppointment;
+  bool? _wasActive;
 
   @override
   void initState() {
     super.initState();
     _loadNextAppointment();
-    _startHeroAutoplay();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     precacheImage(_aiCardBackground, context);
+    final active = TickerMode.valuesOf(context).enabled;
+    if (_wasActive == active) return;
+    final returning = _wasActive == false && active;
+    _wasActive = active;
+    if (active) {
+      _startHeroAutoplay();
+      if (returning) _loadNextAppointment();
+    } else {
+      _heroTimer?.cancel();
+    }
   }
 
   @override
@@ -58,9 +68,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _startHeroAutoplay() {
     _heroTimer?.cancel();
     _heroTimer = Timer.periodic(const Duration(milliseconds: 5600), (_) {
-      if (!mounted) return;
-      final heroCount = _nextAppointment == null ? 1 : 2;
-      setState(() => _heroIndex = (_heroIndex + 1) % heroCount);
+      if (!mounted || _nextAppointment == null) return;
+      setState(() => _heroIndex = (_heroIndex + 1) % 2);
     });
   }
 

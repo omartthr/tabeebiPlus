@@ -24,11 +24,22 @@ class AppointmentsScreen extends StatefulWidget {
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
   bool upcoming = true;
   late Future<List<Appointment>> future;
+  bool? _wasActive;
 
   @override
   void initState() {
     super.initState();
     future = widget.repository.getMyAppointments();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (_wasActive == false && active) {
+      future = widget.repository.getMyAppointments();
+    }
+    _wasActive = active;
   }
 
   @override
@@ -169,18 +180,20 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                             ),
                           ],
                         )
-                      : ListView(
+                      : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 118),
-                          children: [
-                            for (final appointment in list)
-                              _AppointmentCard(
+                          itemCount: list.length,
+                          itemBuilder: (context, index) {
+                            final appointment = list[index];
+                            return _AppointmentCard(
+                                key: ValueKey(appointment.id),
                                 appointment: appointment,
                                 isUpcoming: upcoming,
                                 onCancel: () => _cancel(appointment.id),
                                 onRate: () => _openRatingModal(appointment),
                                 onResults: widget.onResults,
-                              ),
-                          ],
+                              );
+                          },
                         ),
                 );
               },
@@ -311,6 +324,7 @@ class _TabButton extends StatelessWidget {
 
 class _AppointmentCard extends StatelessWidget {
   const _AppointmentCard({
+    super.key,
     required this.appointment,
     required this.isUpcoming,
     required this.onCancel,

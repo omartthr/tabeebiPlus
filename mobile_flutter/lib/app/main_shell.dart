@@ -6,7 +6,7 @@ import '../core/localization/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import 'app_route.dart';
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({
     super.key,
     required this.selectedTab,
@@ -27,39 +27,44 @@ class MainShell extends StatelessWidget {
   final Widget profile;
 
   @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  final Set<MainTab> _visited = {};
+
+  @override
   Widget build(BuildContext context) {
-    final body = switch (selectedTab) {
-      MainTab.home => home,
-      MainTab.appointments => appointments,
-      MainTab.ai => ai,
-      MainTab.results => results,
-      MainTab.profile => profile,
+    _visited.add(widget.selectedTab);
+    final pages = {
+      MainTab.home: widget.home,
+      MainTab.appointments: widget.appointments,
+      MainTab.ai: widget.ai,
+      MainTab.results: widget.results,
+      MainTab.profile: widget.profile,
     };
 
     return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 240),
-              switchInCurve: Curves.easeOutQuad,
-              switchOutCurve: Curves.easeInQuad,
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.03),
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                );
-              },
-              child: KeyedSubtree(
-                key: ValueKey(selectedTab),
-                child: body,
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                for (final entry in pages.entries)
+                  if (_visited.contains(entry.key))
+                    Offstage(
+                      key: ValueKey(entry.key),
+                      offstage: widget.selectedTab != entry.key,
+                      child: ExcludeFocus(
+                        excluding: widget.selectedTab != entry.key,
+                        child: TickerMode(
+                          enabled: widget.selectedTab == entry.key,
+                          child: RepaintBoundary(child: entry.value),
+                        ),
+                      ),
+                    ),
+              ],
             ),
           ),
           Align(
@@ -67,8 +72,8 @@ class MainShell extends StatelessWidget {
             child: SafeArea(
               minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               child: _GlassTabBar(
-                selectedTab: selectedTab,
-                onChanged: onTabChanged,
+                selectedTab: widget.selectedTab,
+                onChanged: widget.onTabChanged,
               ),
             ),
           ),
@@ -89,12 +94,13 @@ class _GlassTabBar extends StatefulWidget {
 }
 
 class _GlassTabBarState extends State<_GlassTabBar> {
-  FragmentProgram? _glassProgram;
+  FragmentShader? _glassShader;
+  ImageFilter _glassFilter = ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5);
 
   @override
   void initState() {
     super.initState();
-    _loadGlassShader();
+    if (ImageFilter.isShaderFilterSupported) _loadGlassShader();
   }
 
   Future<void> _loadGlassShader() async {
@@ -102,10 +108,21 @@ class _GlassTabBarState extends State<_GlassTabBar> {
       final program = await FragmentProgram.fromAsset(
         'shaders/liquid_glass.frag',
       );
-      if (mounted) setState(() => _glassProgram = program);
+      if (!mounted) return;
+      final shader = program.fragmentShader();
+      setState(() {
+        _glassShader = shader;
+        _glassFilter = ImageFilter.shader(shader);
+      });
     } catch (_) {
       // Backdrop blur remains available if the shader cannot be loaded.
     }
+  }
+
+  @override
+  void dispose() {
+    _glassShader?.dispose();
+    super.dispose();
   }
 
   @override
@@ -122,12 +139,6 @@ class _GlassTabBarState extends State<_GlassTabBar> {
       (MainTab.profile, Icons.person_rounded, AppLocalizations.t('profile')),
     ];
     final activeIndex = items.indexWhere((item) => item.$1 == widget.selectedTab);
-    final glassFilter = _glassProgram != null && ImageFilter.isShaderFilterSupported
-        ? ImageFilter.compose(
-            outer: ImageFilter.shader(_glassProgram!.fragmentShader()),
-            inner: ImageFilter.blur(sigmaX: 1.5, sigmaY: 1.5),
-          )
-        : ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -153,7 +164,7 @@ class _GlassTabBarState extends State<_GlassTabBar> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(36),
         child: BackdropFilter(
-          filter: glassFilter,
+          filter: _glassFilter,
           child: Container(
             height: 72,
             padding: const EdgeInsets.all(5),
@@ -191,14 +202,15 @@ class _GlassTabBarState extends State<_GlassTabBar> {
                         ),
                       ),
                     ),
-                    AnimatedPositioned(
+                    AnimatedAlign(
                       duration: const Duration(milliseconds: 360),
                       curve: Curves.easeOutCubic,
-                      left: itemWidth * activeIndex + 1,
-                      top: 4,
-                      width: itemWidth - 2,
-                      height: 52,
-                      child: const _LiquidActiveBlob(),
+                      alignment: Alignment(-1 + activeIndex * 0.5, 0),
+                      child: SizedBox(
+                        width: itemWidth - 2,
+                        height: 52,
+                        child: const RepaintBoundary(child: _LiquidActiveBlob()),
+                      ),
                     ),
                     Row(
                       children: [
