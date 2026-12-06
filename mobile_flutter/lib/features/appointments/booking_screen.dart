@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../app/app_route.dart';
 import '../../core/theme/app_colors.dart';
@@ -306,18 +307,7 @@ class _DoctorRecap extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Row(
         children: [
           Container(
@@ -499,7 +489,9 @@ class _HourButton extends StatelessWidget {
               ? null
               : [
                   BoxShadow(
-                    color: AppColors.ink900.withValues(alpha: active ? 0.06 : 0.03),
+                    color: AppColors.ink900.withValues(
+                      alpha: active ? 0.06 : 0.03,
+                    ),
                     blurRadius: active ? 16 : 10,
                     offset: const Offset(0, 6),
                   ),
@@ -574,7 +566,9 @@ class _SlotButton extends StatelessWidget {
               ? null
               : [
                   BoxShadow(
-                    color: AppColors.ink900.withValues(alpha: active ? 0.06 : 0.03),
+                    color: AppColors.ink900.withValues(
+                      alpha: active ? 0.06 : 0.03,
+                    ),
                     blurRadius: active ? 16 : 10,
                     offset: const Offset(0, 6),
                   ),
@@ -608,7 +602,11 @@ class _Legend extends StatelessWidget {
       children: [
         _LegendItem(color: AppColors.ink700, label: 'Selected'),
         SizedBox(width: 14),
-        _LegendItem(color: AppColors.surface, label: 'Available', bordered: true),
+        _LegendItem(
+          color: AppColors.surface,
+          label: 'Available',
+          bordered: true,
+        ),
         SizedBox(width: 14),
         _LegendItem(color: AppColors.ink200, label: 'Unavailable'),
       ],
@@ -638,7 +636,9 @@ class _LegendItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
-            border: bordered ? Border.all(color: AppColors.ink200, width: 1.5) : null,
+            border: bordered
+                ? Border.all(color: AppColors.ink200, width: 1.5)
+                : null,
           ),
         ),
         const SizedBox(width: 5),
@@ -686,7 +686,9 @@ class _PaymentOption extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.ink900.withValues(alpha: selected ? 0.06 : 0.035),
+              color: AppColors.ink900.withValues(
+                alpha: selected ? 0.06 : 0.035,
+              ),
               blurRadius: selected ? 18 : 12,
               offset: const Offset(0, 7),
             ),
@@ -728,7 +730,9 @@ class _PaymentOption extends StatelessWidget {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: selected ? AppColors.ink900 : Colors.white.withValues(alpha: 0.80),
+                color: selected
+                    ? AppColors.ink900
+                    : Colors.white.withValues(alpha: 0.80),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: selected ? AppColors.ink900 : AppColors.ink300,
@@ -736,7 +740,11 @@ class _PaymentOption extends StatelessWidget {
                 ),
               ),
               child: selected
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 14)
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 14,
+                    )
                   : null,
             ),
           ],
@@ -755,18 +763,7 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -774,11 +771,7 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: 10),
           _SummaryRow(label: 'Consultation', value: 'IQD ${iqd(price)}'),
           const SizedBox(height: 10),
-          _SummaryRow(
-            label: 'Total',
-            value: 'IQD ${iqd(price)}',
-            strong: true,
-          ),
+          _SummaryRow(label: 'Total', value: 'IQD ${iqd(price)}', strong: true),
         ],
       ),
     );
@@ -942,23 +935,9 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.80),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.035),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       alignment: Alignment.center,
-      child: Text(
-        message,
-        style: const TextStyle(color: AppColors.ink500),
-      ),
+      child: Text(message, style: const TextStyle(color: AppColors.ink500)),
     );
   }
 }

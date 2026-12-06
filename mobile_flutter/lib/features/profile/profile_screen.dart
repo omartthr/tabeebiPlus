@@ -167,10 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   gradient: const LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
-                                    colors: [
-                                      Color(0xE6FFFFFF),
-                                      Color(0x45FFFFFF),
-                                    ],
+                                    colors: [Color(0xFFFFFFFF), Color(0xFFF9F9F9)],
                                   ),
                                   borderRadius: BorderRadius.circular(18),
                                   border: Border.all(
@@ -178,11 +175,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: AppColors.teal800.withValues(
-                                        alpha: 0.10,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
+                                      color: const Color(0x0A000000),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
                                     ),
                                   ],
                                 ),
@@ -572,8 +567,8 @@ class _TileWidget extends StatelessWidget {
                     Colors.white.withValues(alpha: 0.25),
                   ]
                 : [
-                    Colors.white.withValues(alpha: 0.85),
-                    Colors.white.withValues(alpha: 0.22),
+                    const Color(0xFFFFFFFF),
+                    const Color(0xFFF9F9F9),
                   ],
           ),
           borderRadius: BorderRadius.circular(14),
@@ -584,9 +579,9 @@ class _TileWidget extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.teal800.withValues(alpha: 0.08),
+              color: const Color(0x08000000),
               blurRadius: 6,
-              offset: const Offset(0, 3),
+              offset: const Offset(0, 2),
             ),
           ],
         ),

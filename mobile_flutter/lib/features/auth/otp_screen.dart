@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../core/network/tabeebi_api_client.dart';
@@ -311,18 +313,7 @@ class _VerificationIntroCard extends StatelessWidget {
         20,
         compact ? 16 : 20,
       ),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.74),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.teal200.withValues(alpha: 0.42)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.teal700.withValues(alpha: 0.10),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         children: [
           TweenAnimationBuilder<double>(

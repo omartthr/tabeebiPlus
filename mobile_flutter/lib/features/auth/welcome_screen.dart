@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -192,18 +194,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
-      decoration: BoxDecoration(
-        color: AppColors.teal900.withValues(alpha: 0.76),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.24),
-            blurRadius: 26,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -211,7 +202,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
           Text(
             AppLocalizations.t('welcome_title'),
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.ink900,
               fontSize: 28,
               height: 1.08,
               fontWeight: FontWeight.w900,
@@ -221,7 +212,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
           Text(
             AppLocalizations.t('welcome_subtitle'),
             style: const TextStyle(
-              color: Color(0xD9FFFFFF),
+              color: AppColors.ink500,
               fontSize: 13.5,
               height: 1.42,
               fontWeight: FontWeight.w600,
@@ -253,7 +244,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
               child: Text(
                 AppLocalizations.t('btn_login'),
                 style: const TextStyle(
-                  color: Color(0xE6FFFFFF),
+                  color: AppColors.teal800,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -264,7 +255,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
               AppLocalizations.t('terms_agree'),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0x8FFFFFFF),
+                color: AppColors.ink500,
                 fontSize: 10.5,
                 height: 1.25,
                 fontWeight: FontWeight.w500,

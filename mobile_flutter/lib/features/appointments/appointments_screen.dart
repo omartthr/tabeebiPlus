@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/tabeebi_models.dart';
@@ -64,10 +65,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             builder: (context, snapshot) {
               final all = snapshot.data ?? const <Appointment>[];
               final upcomingList = all
-                  .where((a) => a.status == 'pending' || a.status == 'confirmed')
+                  .where(
+                    (a) => a.status == 'pending' || a.status == 'confirmed',
+                  )
                   .toList();
               final pastList = all
-                  .where((a) => a.status == 'completed' || a.status == 'cancelled')
+                  .where(
+                    (a) => a.status == 'completed' || a.status == 'cancelled',
+                  )
                   .toList();
 
               return Padding(
@@ -77,7 +82,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.teal800.withValues(alpha: 0.10)),
+                    border: Border.all(
+                      color: AppColors.teal800.withValues(alpha: 0.10),
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.teal800.withValues(alpha: 0.045),
@@ -145,7 +152,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(color: AppColors.teal800.withValues(alpha: 0.10)),
+                                      border: Border.all(
+                                        color: AppColors.teal800.withValues(
+                                          alpha: 0.10,
+                                        ),
+                                      ),
                                     ),
                                     child: const Icon(
                                       Icons.calendar_month_rounded,
@@ -186,13 +197,13 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                           itemBuilder: (context, index) {
                             final appointment = list[index];
                             return _AppointmentCard(
-                                key: ValueKey(appointment.id),
-                                appointment: appointment,
-                                isUpcoming: upcoming,
-                                onCancel: () => _cancel(appointment.id),
-                                onRate: () => _openRatingModal(appointment),
-                                onResults: widget.onResults,
-                              );
+                              key: ValueKey(appointment.id),
+                              appointment: appointment,
+                              isUpcoming: upcoming,
+                              onCancel: () => _cancel(appointment.id),
+                              onRate: () => _openRatingModal(appointment),
+                              onResults: widget.onResults,
+                            );
                           },
                         ),
                 );
@@ -255,10 +266,13 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           );
           if (!ctx.mounted) return;
           Navigator.pop(ctx);
-          if (ok) setState(() => future = widget.repository.getMyAppointments());
+          if (ok)
+            setState(() => future = widget.repository.getMyAppointments());
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(ok ? 'Rating submitted!' : 'Could not submit rating.'),
+              content: Text(
+                ok ? 'Rating submitted!' : 'Could not submit rating.',
+              ),
               backgroundColor: ok ? AppColors.teal800 : AppColors.red500,
             ),
           );
@@ -341,25 +355,15 @@ class _AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isPast = !isUpcoming;
-    final canRate = isPast &&
+    final canRate =
+        isPast &&
         appointment.status == 'completed' &&
         appointment.rating == null;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.035),
-            blurRadius: 16,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         children: [
           Row(
@@ -610,10 +614,7 @@ class _ActionBtn extends StatelessWidget {
 }
 
 class _RatingModal extends StatefulWidget {
-  const _RatingModal({
-    required this.appointment,
-    required this.onSubmit,
-  });
+  const _RatingModal({required this.appointment, required this.onSubmit});
 
   final Appointment appointment;
   final void Function(int rating, String? review) onSubmit;
@@ -704,10 +705,10 @@ class _RatingModalState extends State<_RatingModal> {
           ),
           const SizedBox(height: 16),
           GestureDetector(
-            onTap: () =>
-                widget.onSubmit(_rating, _reviewCtrl.text.trim().isEmpty
-                    ? null
-                    : _reviewCtrl.text.trim()),
+            onTap: () => widget.onSubmit(
+              _rating,
+              _reviewCtrl.text.trim().isEmpty ? null : _reviewCtrl.text.trim(),
+            ),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 16),

@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/tabeebi_models.dart';
@@ -85,7 +85,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final heroHeight = (screenWidth - 40) / 1.79;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final heroHeight =
+        ((screenWidth - 40) / 1.79).clamp(214.0, 240.0) +
+        (textScale - 1).clamp(0.0, 1.0) * 220;
 
     return SafeArea(
       child: ListView(
@@ -325,16 +328,7 @@ class _HeroCarousel extends StatelessWidget {
           },
           child: Container(
             height: height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.ink900.withValues(alpha: 0.035),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
+            decoration: AppCardStyle.decoration(radius: 26),
             clipBehavior: Clip.antiAlias,
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 980),
@@ -424,75 +418,118 @@ class _AiHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTop = height < 185 ? 45.0 : 54.0;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: height,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(28)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          color: const Color(0x70FFFFFF),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image(
-              image: _aiCardBackground,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
-            ),
-            Positioned(
-              left: 52,
-              top: textTop,
-              right: 132,
-              child: const _AiHeroCopy(),
-            ),
-            Positioned(
-              left: 52,
-              bottom: 18,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.60),
-                        width: 1.1,
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: ClipRRect(
+                  key: const ValueKey('ai-hero-artwork'),
+                  borderRadius: BorderRadius.circular(23),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Crop the baked-in sparkle from the source's left edge.
+                      FittedBox(
+                        fit: BoxFit.cover,
+                        alignment: Alignment.centerRight,
+                        child: ClipRect(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            widthFactor: 0.83,
+                            child: const Image(
+                              image: _aiCardBackground,
+                              width: 1440,
+                              height: 804,
+                              gaplessPlayback: true,
+                              filterQuality: FilterQuality.low,
+                            ),
+                          ),
+                        ),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.teal800.withValues(alpha: 0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Color(0x780C1E1D),
+                              Color(0x180C1E1D),
+                              Colors.transparent,
+                            ],
+                            stops: [0, 0.58, 1],
+                          ),
                         ),
-                      ],
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          color: AppColors.teal800,
-                          size: 15,
-                        ),
-                        SizedBox(width: 7),
-                        Text(
-                          'Ask AI',
-                          style: TextStyle(
-                            color: AppColors.teal800,
-                            fontSize: 13,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // One clean contour, matching the carousel's single rounded clip.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: const Color(0xA6FFFFFF)),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0x24FFFFFF),
+                    Color(0x02FFFFFF),
+                    Color(0x10FFFFFF),
+                  ],
+                  stops: [0, 0.5, 1],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FractionallySizedBox(
+                  widthFactor: 0.66,
+                  heightFactor: 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const _AiHeroCopy(),
+                      const SizedBox(height: 10),
+                      FilledButton.icon(
+                        onPressed: onTap,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xDEFFFFFF),
+                          foregroundColor: AppColors.teal800,
+                          minimumSize: const Size(108, 40),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          side: const BorderSide(color: Color(0xBFFFFFFF)),
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(
+                            fontSize: 12,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ],
-                    ),
+                        icon: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 15,
+                        ),
+                        label: const Text('Ask AI'),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -513,20 +550,51 @@ class _AiHeroCopy extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'AI Health Assistant',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w800,
-            height: 1.12,
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(top: 1),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                key: ValueKey('ai-hero-sparkle'),
+                color: Colors.white,
+                size: 16,
+              ),
+            ),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'AI Health Assistant',
+                style: TextStyle(
+                  color: Colors.white,
+                  shadows: [
+                    Shadow(
+                      color: Color(0x40000000),
+                      blurRadius: 4,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  height: 1.12,
+                ),
+              ),
+            ),
+          ],
         ),
         SizedBox(height: 4),
         Text(
           'Ask about symptoms, appointments, and next steps.',
           style: TextStyle(
-            color: Color(0xDDFFFFFF),
+            color: Color(0xF2FFFFFF),
+            shadows: [
+              Shadow(
+                color: Color(0x40000000),
+                blurRadius: 3,
+                offset: Offset(0, 1),
+              ),
+            ],
             fontSize: 10.5,
             fontWeight: FontWeight.w500,
             height: 1.26,
@@ -551,10 +619,7 @@ class _UpcomingAppointmentCard extends StatelessWidget {
     return Container(
       height: height,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.teal900,
-        borderRadius: BorderRadius.circular(28),
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: appointment == null
           ? const _NoUpcomingAppointment()
           : _AppointmentSummary(appointment: appointment!),
@@ -576,7 +641,7 @@ class _NoUpcomingAppointment extends StatelessWidget {
           'Upcoming appointment',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Color(0xA6FFFFFF),
+            color: AppColors.ink500,
             fontSize: 11,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
@@ -587,7 +652,7 @@ class _NoUpcomingAppointment extends StatelessWidget {
           'No upcoming appointments yet',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Color(0x80FFFFFF),
+            color: AppColors.ink500,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -613,7 +678,7 @@ class _AppointmentSummary extends StatelessWidget {
               child: Text(
                 'UPCOMING APPOINTMENT',
                 style: TextStyle(
-                  color: Color(0xA6FFFFFF),
+                  color: AppColors.ink500,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
@@ -670,7 +735,7 @@ class _AppointmentSummary extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.ink900,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -681,7 +746,7 @@ class _AppointmentSummary extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xB3FFFFFF),
+                      color: AppColors.ink500,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -706,7 +771,7 @@ class _AppointmentSummary extends StatelessWidget {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0x80FFFFFF),
+              color: AppColors.ink500,
               size: 20,
             ),
           ],
@@ -724,19 +789,18 @@ class _MiniDocAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = HSVColor.fromAHSV(1, hue.toDouble(), 0.45, 0.78).toColor();
     return Container(
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.22),
+        color: const Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(12),
       ),
       alignment: Alignment.center,
       child: Text(
         initials,
         style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.92),
+          color: AppColors.teal800,
           fontSize: 15,
           fontWeight: FontWeight.w800,
         ),
@@ -756,7 +820,7 @@ class _AppointmentMeta extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: const Color(0xDDFFFFFF), size: 12),
+        Icon(icon, color: AppColors.ink500, size: 12),
         const SizedBox(width: 4),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 118),
@@ -765,7 +829,7 @@ class _AppointmentMeta extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xE6FFFFFF),
+              color: AppColors.ink500,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -790,24 +854,7 @@ class _SpecialtyCard extends StatelessWidget {
       child: Container(
         height: 92,
         padding: const EdgeInsets.fromLTRB(9, 12, 8, 12),
-        decoration: BoxDecoration(
-          color: active
-              ? Colors.white.withValues(alpha: 0.94)
-              : Colors.white.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: active
-                ? AppColors.teal800.withValues(alpha: 0.12)
-                : AppColors.ink100.withValues(alpha: 0.80),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.ink900.withValues(alpha: active ? 0.035 : 0.018),
-              blurRadius: active ? 14 : 8,
-              offset: Offset(0, active ? 5 : 3),
-            ),
-          ],
-        ),
+        decoration: AppCardStyle.decoration(radius: 26),
         child: Row(
           children: [
             Container(
@@ -848,9 +895,7 @@ class _SpecialtyCard extends StatelessWidget {
                           maxLines: 1,
                           softWrap: false,
                           style: TextStyle(
-                            color: active
-                                ? AppColors.ink900
-                                : AppColors.ink400,
+                            color: active ? AppColors.ink900 : AppColors.ink400,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w900,
                           ),

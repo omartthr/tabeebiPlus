@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/tabeebi_date_utils.dart';
@@ -12,148 +13,139 @@ class DoctorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = 24.0;
+    const radius = 26.0;
 
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.035),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: Material(
-          color: Colors.white.withValues(alpha: 0.82),
+          type: MaterialType.transparency,
           child: InkWell(
             onTap: onTap,
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(radius),
-                border: Border.all(color: AppColors.ink100),
+                border: Border.all(color: Colors.white),
               ),
               child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.86),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.ink100),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  doctor.initials,
-                  style: const TextStyle(
-                    color: AppColors.ink500,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            doctor.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.ink900,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              height: 1.15,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          color: AppColors.ink300,
-                          size: 22,
-                        ),
-                      ],
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.86),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.ink100),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      doctor.specialty,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    alignment: Alignment.center,
+                    child: Text(
+                      doctor.initials,
                       style: const TextStyle(
                         color: AppColors.ink500,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          color: AppColors.amber500,
-                          size: 17,
-                        ),
-                        Text(
-                          ' ${doctor.rating}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink900,
-                            fontSize: 12,
-                          ),
-                        ),
-                        Text(
-                          ' (${doctor.reviews})',
-                          style: const TextStyle(
-                            color: AppColors.ink400,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
-                          width: 3,
-                          height: 3,
-                          decoration: const BoxDecoration(
-                            color: AppColors.ink300,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'IQD ${iqd(doctor.price)}',
-                            maxLines: 1,
-                            textAlign: TextAlign.right,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.ink700,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                doctor.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.ink900,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                ),
+                              ),
                             ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: AppColors.ink300,
+                              size: 22,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          doctor.specialty,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.ink500,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              color: AppColors.amber500,
+                              size: 17,
+                            ),
+                            Text(
+                              ' ${doctor.rating}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.ink900,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              ' (${doctor.reviews})',
+                              style: const TextStyle(
+                                color: AppColors.ink400,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              width: 3,
+                              height: 3,
+                              decoration: const BoxDecoration(
+                                color: AppColors.ink300,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'IQD ${iqd(doctor.price)}',
+                                maxLines: 1,
+                                textAlign: TextAlign.right,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.ink700,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (doctor.today) ...[
+                          const SizedBox(height: 8),
+                          const _AvailableTodayBadge(),
+                        ],
                       ],
                     ),
-                    if (doctor.today) ...[
-                      const SizedBox(height: 8),
-                      const _AvailableTodayBadge(),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
               ),
             ),
           ),

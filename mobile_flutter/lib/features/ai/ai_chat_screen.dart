@@ -1,8 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../app/main_navigation_layout.dart';
 
 class _Message {
   const _Message({required this.role, required this.text});
@@ -77,178 +79,172 @@ class _AiChatScreenState extends State<AiChatScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Column(
-        children: [
-          Container(
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.82),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.ink100),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.ink900.withValues(alpha: 0.035),
-                  blurRadius: 16,
-                  offset: const Offset(0, 7),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.76),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppColors.teal800.withValues(alpha: 0.10),
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MainNavigationLayout.reservedBottom(context),
+        ),
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.all(10),
+              decoration: AppCardStyle.decoration(radius: 22),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.76),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.teal800.withValues(alpha: 0.10),
+                      ),
                     ),
+                    alignment: Alignment.center,
+                    child: const _TabeebiIconMark(size: 28),
                   ),
-                  alignment: Alignment.center,
-                  child: const _TabeebiIconMark(size: 28),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'AI Health Assistant',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.ink900,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _sending ? 'Typing...' : 'Powered by Tabeebi AI',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.ink400,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              controller: _scrollCtrl,
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              children: [
-                if (messages.isEmpty) _EmptyState(onSuggestion: _send),
-                for (final msg in messages) _Bubble(message: msg),
-                if (_sending) const _TypingBubble(),
-              ],
-            ),
-          ),
-          SafeArea(
-            top: false,
-            minimum: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.76),
-                    borderRadius: BorderRadius.circular(26),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.62),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.teal800.withValues(alpha: 0.055),
-                        blurRadius: 18,
-                        offset: const Offset(0, 7),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          constraints: const BoxConstraints(maxHeight: 100),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.78),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppColors.ink100),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'AI Health Assistant',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.ink900,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.3,
                           ),
-                          child: TextField(
-                            controller: _inputCtrl,
-                            maxLines: null,
-                            onChanged: (_) => setState(() {}),
-                            onSubmitted: _send,
-                            style: const TextStyle(
-                              color: AppColors.ink900,
-                              fontSize: 14,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _sending ? 'Typing...' : 'Powered by Tabeebi AI',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.ink400,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: _scrollCtrl,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                children: [
+                  if (messages.isEmpty) _EmptyState(onSuggestion: _send),
+                  for (final msg in messages) _Bubble(message: msg),
+                  if (_sending) const _TypingBubble(),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.76),
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.62),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.teal800.withValues(alpha: 0.055),
+                          blurRadius: 18,
+                          offset: const Offset(0, 7),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Container(
+                            constraints: const BoxConstraints(maxHeight: 100),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.78),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppColors.ink100),
                             ),
-                            decoration: const InputDecoration(
-                              hintText: 'Ask about symptoms, medications...',
-                              hintStyle: TextStyle(color: AppColors.ink400),
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
+                            child: TextField(
+                              controller: _inputCtrl,
+                              maxLines: null,
+                              onChanged: (_) => setState(() {}),
+                              onSubmitted: _send,
+                              style: const TextStyle(
+                                color: AppColors.ink900,
+                                fontSize: 14,
                               ),
-                              border: InputBorder.none,
+                              decoration: const InputDecoration(
+                                hintText: 'Ask about symptoms, medications...',
+                                hintStyle: TextStyle(color: AppColors.ink400),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                border: InputBorder.none,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: _inputCtrl.text.trim().isEmpty
-                            ? null
-                            : () => _send(_inputCtrl.text),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: _inputCtrl.text.trim().isEmpty
-                                ? AppColors.ink200
-                                : AppColors.teal800,
-                            shape: BoxShape.circle,
-                            boxShadow: _inputCtrl.text.trim().isEmpty
-                                ? null
-                                : [
-                                    BoxShadow(
-                                      color: AppColors.teal800.withValues(
-                                        alpha: 0.18,
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _inputCtrl.text.trim().isEmpty
+                              ? null
+                              : () => _send(_inputCtrl.text),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: _inputCtrl.text.trim().isEmpty
+                                  ? AppColors.ink200
+                                  : AppColors.teal800,
+                              shape: BoxShape.circle,
+                              boxShadow: _inputCtrl.text.trim().isEmpty
+                                  ? null
+                                  : [
+                                      BoxShadow(
+                                        color: AppColors.teal800.withValues(
+                                          alpha: 0.18,
+                                        ),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 5),
                                       ),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 5),
-                                    ),
-                                  ],
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.send_rounded,
-                            color: Colors.white,
-                            size: 18,
+                                    ],
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.send_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -314,18 +310,7 @@ class _EmptyState extends StatelessWidget {
                   horizontal: 16,
                   vertical: 12,
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.86),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.ink100),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.ink900.withValues(alpha: 0.025),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
-                ),
+                decoration: AppCardStyle.decoration(radius: 16),
                 child: Row(
                   children: [
                     Expanded(
@@ -414,22 +399,13 @@ class _TypingBubble extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.86),
-          borderRadius: const BorderRadius.only(
+        decoration: AppCardStyle.decoration(
+          borderRadius: BorderRadius.only(
             topLeft: Radius.circular(18),
             topRight: Radius.circular(18),
             bottomLeft: Radius.circular(4),
             bottomRight: Radius.circular(18),
           ),
-          border: Border.all(color: AppColors.ink100),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.ink900.withValues(alpha: 0.03),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

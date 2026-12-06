@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/localization/app_localizations.dart';
@@ -38,12 +39,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 // Data protection info card
                 Container(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.ink100),
-                    boxShadow: AppShadows.card,
-                  ),
+                  decoration: AppCardStyle.decoration(radius: 26),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -105,12 +101,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.ink100),
-                    boxShadow: AppShadows.card,
-                  ),
+                  decoration: AppCardStyle.decoration(radius: 26),
                   child: Column(
                     children: [
                       _PermissionRow(
@@ -143,12 +134,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.ink100),
-                    boxShadow: AppShadows.card,
-                  ),
+                  decoration: AppCardStyle.decoration(radius: 26),
                   child: Column(
                     children: [
                       _LegalTile(
@@ -172,11 +158,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   onTap: () => _confirmDelete(context),
                   child: Container(
                     padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF5F5),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0x0FFF0000)),
-                    ),
+                    decoration: AppCardStyle.decoration(radius: 26),
                     child: Row(
                       children: [
                         Container(
@@ -324,32 +306,32 @@ class _LegalTile extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: ListTile(
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.teal50,
-          borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: AppColors.teal50,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, color: AppColors.teal700, size: 20),
         ),
-        alignment: Alignment.center,
-        child: Icon(icon, color: AppColors.teal700, size: 20),
-      ),
-      title: Text(
-        label,
-        style: const TextStyle(
-          color: AppColors.ink900,
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
+        title: Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.ink900,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
         ),
-      ),
-      trailing: Icon(
-        AppLocalizations.isRtl
-            ? Icons.chevron_left_rounded
-            : Icons.chevron_right_rounded,
-        color: AppColors.ink400,
-      ),
+        trailing: Icon(
+          AppLocalizations.isRtl
+              ? Icons.chevron_left_rounded
+              : Icons.chevron_right_rounded,
+          color: AppColors.ink400,
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/localization/app_localizations.dart';
@@ -133,7 +134,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       AppLocalizations.t('new_alerts', {
@@ -213,21 +215,14 @@ _NotifConfig _configFor(String type) {
 }
 
 class _NotifConfig {
-  const _NotifConfig({
-    required this.bg,
-    required this.fg,
-    required this.icon,
-  });
+  const _NotifConfig({required this.bg, required this.fg, required this.icon});
   final Color bg;
   final Color fg;
   final IconData icon;
 }
 
 class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({
-    required this.item,
-    required this.timeText,
-  });
+  const _NotificationCard({required this.item, required this.timeText});
 
   final AppNotificationItem item;
   final String timeText;
@@ -239,16 +234,7 @@ class _NotificationCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: item.unread ? Colors.white : AppColors.bg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: item.unread
-              ? AppColors.teal200.withValues(alpha: 0.4)
-              : AppColors.ink100,
-        ),
-        boxShadow: item.unread ? AppShadows.card : null,
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

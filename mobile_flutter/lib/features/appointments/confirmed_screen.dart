@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../app/app_route.dart';
 import '../../core/localization/app_localizations.dart';
@@ -60,10 +61,7 @@ class ConfirmedScreen extends StatelessWidget {
                   SizedBox(height: compact ? 18 : 24),
                   Expanded(
                     child: Center(
-                      child: _TicketCard(
-                        booking: booking,
-                        compact: compact,
-                      ),
+                      child: _TicketCard(booking: booking, compact: compact),
                     ),
                   ),
                   SizedBox(height: compact ? 16 : 24),
@@ -156,12 +154,7 @@ class _TicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       constraints: const BoxConstraints(maxHeight: 320),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: AppShadows.card,
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -301,11 +294,7 @@ class _DashedLinePainter extends CustomPainter {
     const dashGap = 4.0;
     var startX = 0.0;
     while (startX < size.width) {
-      canvas.drawLine(
-        Offset(startX, 0),
-        Offset(startX + dashWidth, 0),
-        paint,
-      );
+      canvas.drawLine(Offset(startX, 0), Offset(startX + dashWidth, 0), paint);
       startX += dashWidth + dashGap;
     }
   }

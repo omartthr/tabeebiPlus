@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -86,18 +88,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                     Container(
                       width: 92,
                       height: 92,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.82),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppColors.ink100),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.ink900.withValues(alpha: 0.05),
-                            blurRadius: 22,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
+                      decoration: AppCardStyle.decoration(radius: 26),
                       alignment: Alignment.center,
                       child: Text(
                         widget.doctor.initials,
@@ -167,7 +158,9 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                         width: 6,
                                         height: 6,
                                         decoration: BoxDecoration(
-                                          color: AppColors.ink400.withValues(alpha: 0.70),
+                                          color: AppColors.ink400.withValues(
+                                            alpha: 0.70,
+                                          ),
                                           shape: BoxShape.circle,
                                         ),
                                       ),
@@ -221,18 +214,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.78),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: AppColors.ink100),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.ink900.withValues(alpha: 0.05),
-                            blurRadius: 24,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
+                      decoration: AppCardStyle.decoration(radius: 26),
                       child: Row(
                         children: [
                           const Icon(
@@ -280,18 +262,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                 ] else if (widget.doctor.loc.isNotEmpty) ...[
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: AppColors.ink100),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.ink900.withValues(alpha: 0.05),
-                          blurRadius: 24,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
-                    ),
+                    decoration: AppCardStyle.decoration(radius: 26),
                     child: Row(
                       children: [
                         const Icon(
@@ -325,18 +296,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                 ),
                 const SizedBox(height: 10),
                 Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.78),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.ink100),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.ink900.withValues(alpha: 0.04),
-                        blurRadius: 22,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
+                  decoration: AppCardStyle.decoration(radius: 26),
                   child: Column(
                     children: _days.map((d) {
                       final hoursText = _hoursText(d.$1);
@@ -397,9 +357,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.82),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: AppColors.ink100,
-                ),
+                border: Border.all(color: AppColors.ink100),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.ink900.withValues(alpha: 0.07),
@@ -476,10 +434,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
 }
 
 class _InfoChip extends StatelessWidget {
-  const _InfoChip({
-    required this.icon,
-    required this.label,
-  });
+  const _InfoChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -488,18 +443,7 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

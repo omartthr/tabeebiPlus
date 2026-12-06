@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/tabeebi_models.dart';
@@ -8,11 +9,7 @@ import '../../shared/widgets/app_logo.dart';
 import '../../shared/widgets/status_badge.dart';
 
 class HelpScreen extends StatefulWidget {
-  const HelpScreen({
-    super.key,
-    required this.repository,
-    required this.onBack,
-  });
+  const HelpScreen({super.key, required this.repository, required this.onBack});
 
   final TabeebiRepository repository;
   final VoidCallback onBack;
@@ -47,19 +44,23 @@ class HelpScreenState extends State<HelpScreen> {
   final List<Map<String, String>> _faqs = [
     {
       'q': 'How can I book an appointment?',
-      'a': 'You can easily book an appointment by selecting the desired specialty from the home page, choosing your doctor, and setting an available time.',
+      'a':
+          'You can easily book an appointment by selecting the desired specialty from the home page, choosing your doctor, and setting an available time.',
     },
     {
       'q': 'Can I cancel my appointment?',
-      'a': 'You can freely cancel unconfirmed appointments. However, frequent cancellations of confirmed appointments may result in a temporary block of your account.',
+      'a':
+          'You can freely cancel unconfirmed appointments. However, frequent cancellations of confirmed appointments may result in a temporary block of your account.',
     },
     {
       'q': 'Where can I see my results?',
-      'a': 'You can access all your past medical reports and AI summaries from the "My Results" tab.',
+      'a':
+          'You can access all your past medical reports and AI summaries from the "My Results" tab.',
     },
     {
       'q': 'How is the payment made?',
-      'a': 'We offer both online (card or Zain Cash) and in-clinic cash payment options.',
+      'a':
+          'We offer both online (card or Zain Cash) and in-clinic cash payment options.',
     },
   ];
 
@@ -99,12 +100,14 @@ class HelpScreenState extends State<HelpScreen> {
         _subjectCtrl.clear();
         _messageCtrl.clear();
         _refreshTickets();
-        
+
         // Show success alert
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
             title: const Row(
               children: [
                 Icon(Icons.check_circle_rounded, color: AppColors.green500),
@@ -137,13 +140,15 @@ class HelpScreenState extends State<HelpScreen> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to submit ticket. Please try again.')),
+          const SnackBar(
+            content: Text('Failed to submit ticket. Please try again.'),
+          ),
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     } finally {
       if (mounted) {
         setState(() {
@@ -175,12 +180,7 @@ class HelpScreenState extends State<HelpScreen> {
                     onTap: () => setState(() => _view = 'form'),
                     child: Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppColors.ink100),
-                        boxShadow: AppShadows.card,
-                      ),
+                      decoration: AppCardStyle.decoration(radius: 26),
                       child: Row(
                         children: [
                           Container(
@@ -246,12 +246,7 @@ class HelpScreenState extends State<HelpScreen> {
 
                   // FAQ Card/List
                   Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.ink100),
-                      boxShadow: AppShadows.card,
-                    ),
+                    decoration: AppCardStyle.decoration(radius: 26),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: List.generate(_faqs.length, (idx) {
@@ -281,7 +276,9 @@ class HelpScreenState extends State<HelpScreen> {
                                     ),
                                     AnimatedRotation(
                                       turns: isOpen ? 0.5 : 0.0,
-                                      duration: const Duration(milliseconds: 200),
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
                                       child: const Icon(
                                         Icons.keyboard_arrow_down_rounded,
                                         color: AppColors.ink400,
@@ -294,7 +291,12 @@ class HelpScreenState extends State<HelpScreen> {
                             ),
                             if (isOpen)
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                                padding: const EdgeInsets.fromLTRB(
+                                  18,
+                                  0,
+                                  18,
+                                  18,
+                                ),
                                 child: Text(
                                   _faqs[idx]['a']!,
                                   style: const TextStyle(
@@ -327,12 +329,7 @@ class HelpScreenState extends State<HelpScreen> {
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.ink100),
-                      boxShadow: AppShadows.card,
-                    ),
+                    decoration: AppCardStyle.decoration(radius: 26),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -384,7 +381,9 @@ class HelpScreenState extends State<HelpScreen> {
                         return const Center(
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 20),
-                            child: CircularProgressIndicator(color: AppColors.teal700),
+                            child: CircularProgressIndicator(
+                              color: AppColors.teal700,
+                            ),
                           ),
                         );
                       }
@@ -395,13 +394,18 @@ class HelpScreenState extends State<HelpScreen> {
                           child: Center(
                             child: Text(
                               'You have no complaints yet.',
-                              style: TextStyle(color: AppColors.ink400, fontSize: 13),
+                              style: TextStyle(
+                                color: AppColors.ink400,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                         );
                       }
                       return Column(
-                        children: tickets.map((t) => _TicketCard(ticket: t)).toList(),
+                        children: tickets
+                            .map((t) => _TicketCard(ticket: t))
+                            .toList(),
                       );
                     },
                   ),
@@ -409,12 +413,7 @@ class HelpScreenState extends State<HelpScreen> {
                   // FORM VIEW
                   Container(
                     padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.ink100),
-                      boxShadow: AppShadows.card,
-                    ),
+                    decoration: AppCardStyle.decoration(radius: 26),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -435,19 +434,28 @@ class HelpScreenState extends State<HelpScreen> {
                             final isSel = _category == c['id'];
                             return Expanded(
                               child: GestureDetector(
-                                onTap: () => setState(() => _category = c['id']!),
+                                onTap: () =>
+                                    setState(() => _category = c['id']!),
                                 child: Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: isSel ? AppColors.teal700 : AppColors.ink100,
+                                    color: isSel
+                                        ? AppColors.teal700
+                                        : AppColors.ink100,
                                     borderRadius: BorderRadius.circular(100),
                                   ),
                                   alignment: Alignment.center,
                                   child: Text(
                                     c['label']!,
                                     style: TextStyle(
-                                      color: isSel ? Colors.white : AppColors.ink700,
+                                      color: isSel
+                                          ? Colors.white
+                                          : AppColors.ink700,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -474,7 +482,10 @@ class HelpScreenState extends State<HelpScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.ink200, width: 1.5),
+                            border: Border.all(
+                              color: AppColors.ink200,
+                              width: 1.5,
+                            ),
                           ),
                           child: TextField(
                             controller: _subjectCtrl,
@@ -487,7 +498,9 @@ class HelpScreenState extends State<HelpScreen> {
                               hintText: 'Enter ticket subject',
                               hintStyle: TextStyle(color: AppColors.ink400),
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 14),
+                              contentPadding: EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
                             ),
                           ),
                         ),
@@ -508,7 +521,10 @@ class HelpScreenState extends State<HelpScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.ink200, width: 1.5),
+                            border: Border.all(
+                              color: AppColors.ink200,
+                              width: 1.5,
+                            ),
                           ),
                           child: TextField(
                             controller: _messageCtrl,
@@ -523,7 +539,9 @@ class HelpScreenState extends State<HelpScreen> {
                               hintText: 'Enter your message',
                               hintStyle: TextStyle(color: AppColors.ink400),
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 14),
+                              contentPadding: EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
                             ),
                           ),
                         ),
@@ -535,7 +553,9 @@ class HelpScreenState extends State<HelpScreen> {
                           child: Container(
                             height: 54,
                             decoration: BoxDecoration(
-                              color: _submitting ? AppColors.ink200 : AppColors.teal700,
+                              color: _submitting
+                                  ? AppColors.ink200
+                                  : AppColors.teal700,
                               borderRadius: BorderRadius.circular(999),
                               boxShadow: _submitting ? null : AppShadows.button,
                             ),
@@ -582,12 +602,7 @@ class _TicketCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: AppShadows.card,
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../core/localization/app_localizations.dart';
@@ -25,8 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final name = TextEditingController();
   final phone = TextEditingController();
 
-  bool get valid =>
-      phone.text.replaceAll(RegExp(r'\D'), '').length >= 10;
+  bool get valid => phone.text.replaceAll(RegExp(r'\D'), '').length >= 10;
 
   @override
   void dispose() {
@@ -194,18 +195,7 @@ class _PrivacyNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.teal50.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.teal200.withValues(alpha: 0.45)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.teal700.withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

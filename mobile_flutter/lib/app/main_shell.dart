@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/localization/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import 'app_route.dart';
+import 'main_navigation_layout.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -44,40 +45,49 @@ class _MainShellState extends State<MainShell> {
       MainTab.profile: widget.profile,
     };
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                for (final entry in pages.entries)
-                  if (_visited.contains(entry.key))
-                    Offstage(
-                      key: ValueKey(entry.key),
-                      offstage: widget.selectedTab != entry.key,
-                      child: ExcludeFocus(
-                        excluding: widget.selectedTab != entry.key,
-                        child: TickerMode(
-                          enabled: widget.selectedTab == entry.key,
-                          child: RepaintBoundary(child: entry.value),
+    return MainNavigationLayout(
+      bottomSpace: MainNavigationLayout.bottomObstruction(context),
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (final entry in pages.entries)
+                    if (_visited.contains(entry.key))
+                      Offstage(
+                        key: ValueKey(entry.key),
+                        offstage: widget.selectedTab != entry.key,
+                        child: ExcludeFocus(
+                          excluding: widget.selectedTab != entry.key,
+                          child: TickerMode(
+                            enabled: widget.selectedTab == entry.key,
+                            child: RepaintBoundary(child: entry.value),
+                          ),
                         ),
                       ),
-                    ),
-              ],
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SafeArea(
-              minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: _GlassTabBar(
-                selectedTab: widget.selectedTab,
-                onChanged: widget.onTabChanged,
+                ],
               ),
             ),
-          ),
-        ],
+            if (!MainNavigationLayout.keyboardVisible(context))
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: SafeArea(
+                  minimum: const EdgeInsets.fromLTRB(
+                    12,
+                    0,
+                    12,
+                    MainNavigationLayout.bottomMargin,
+                  ),
+                  child: _GlassTabBar(
+                    selectedTab: widget.selectedTab,
+                    onChanged: widget.onTabChanged,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -138,26 +148,18 @@ class _GlassTabBarState extends State<_GlassTabBar> {
       (MainTab.results, Icons.science_rounded, AppLocalizations.t('results')),
       (MainTab.profile, Icons.person_rounded, AppLocalizations.t('profile')),
     ];
-    final activeIndex = items.indexWhere((item) => item.$1 == widget.selectedTab);
+    final activeIndex = items.indexWhere(
+      (item) => item.$1 == widget.selectedTab,
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(36),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: Colors.white.withValues(alpha: 0.75),
-            blurRadius: 14,
-            offset: const Offset(-3, -4),
-          ),
-          BoxShadow(
-            color: AppColors.teal800.withValues(alpha: 0.12),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: const Color(0xFF102B35).withValues(alpha: 0.12),
-            blurRadius: 40,
-            offset: const Offset(0, 18),
+            color: Color(0x14000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
           ),
         ],
       ),
@@ -165,73 +167,77 @@ class _GlassTabBarState extends State<_GlassTabBar> {
         borderRadius: BorderRadius.circular(36),
         child: BackdropFilter(
           filter: _glassFilter,
-          child: Container(
-            height: 72,
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(36),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.42),
-                  Colors.white.withValues(alpha: 0.19),
-                  const Color(0xFFDCEFF0).withValues(alpha: 0.29),
-                ],
-                stops: const [0, 0.57, 1],
+          child: RepaintBoundary(
+            child: Container(
+              height: MainNavigationLayout.barHeight,
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(36),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.42),
+                    Colors.white.withValues(alpha: 0.19),
+                    const Color(0xFFDCEFF0).withValues(alpha: 0.29),
+                  ],
+                  stops: const [0, 0.57, 1],
+                ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.88),
+                  width: 1.4,
+                ),
               ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.88),
-                width: 1.4,
-              ),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final itemWidth = constraints.maxWidth / items.length;
-                return Stack(
-                  children: [
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(32),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.38),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final itemWidth = constraints.maxWidth / items.length;
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(32),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.38),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    AnimatedAlign(
-                      duration: const Duration(milliseconds: 360),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment(-1 + activeIndex * 0.5, 0),
-                      child: SizedBox(
-                        width: itemWidth - 2,
-                        height: 52,
-                        child: const RepaintBoundary(child: _LiquidActiveBlob()),
+                      AnimatedAlign(
+                        duration: const Duration(milliseconds: 360),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment(-1 + activeIndex * 0.5, 0),
+                        child: SizedBox(
+                          width: itemWidth - 2,
+                          height: 52,
+                          child: const RepaintBoundary(
+                            child: _LiquidActiveBlob(),
+                          ),
+                        ),
                       ),
-                    ),
-                    Row(
-                      children: [
-                        for (final item in items)
-                          Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => widget.onChanged(item.$1),
-                              child: _TabButton(
-                                icon: item.$2,
-                                label: item.$3,
-                                active: widget.selectedTab == item.$1,
-                                isCenter: item.$1 == MainTab.ai,
+                      Row(
+                        children: [
+                          for (final item in items)
+                            Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => widget.onChanged(item.$1),
+                                child: _TabButton(
+                                  icon: item.$2,
+                                  label: item.$3,
+                                  active: widget.selectedTab == item.$1,
+                                  isCenter: item.$1 == MainTab.ai,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ],
-                );
-              },
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -310,9 +316,7 @@ class _TabButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: Colors.transparent,
-              ),
+              border: Border.all(color: Colors.transparent),
             ),
             child: Icon(
               icon,
@@ -329,11 +333,7 @@ class _TabButton extends StatelessWidget {
               fontSize: 9,
               fontWeight: active ? FontWeight.w900 : FontWeight.w800,
             ),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

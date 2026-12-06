@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/liquid_glass_surface.dart';
+
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -38,8 +40,18 @@ class _ResultsScreenState extends State<ResultsScreen> {
     try {
       final date = DateTime.parse(d);
       final months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
     } catch (_) {
@@ -105,20 +117,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                             Container(
                               width: 72,
                               height: 72,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(
-                                  color: AppColors.teal800.withValues(alpha: 0.10),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.ink900.withValues(alpha: 0.035),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 7),
-                                  ),
-                                ],
-                              ),
+                              decoration: AppCardStyle.decoration(radius: 26),
                               child: const Icon(
                                 Icons.description_outlined,
                                 color: AppColors.teal800,
@@ -138,7 +137,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
                             const Text(
                               'Your medical reports will appear here after appointments.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: AppColors.ink400, fontSize: 13),
+                              style: TextStyle(
+                                color: AppColors.ink400,
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -180,18 +182,7 @@ class _ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.ink100),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink900.withValues(alpha: 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         children: [
           InkWell(
@@ -285,13 +276,7 @@ class _ResultCard extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.teal800.withValues(alpha: 0.10),
-                        ),
-                      ),
+                      decoration: AppCardStyle.decoration(radius: 26),
                       child: Text(
                         result.aiSummary!,
                         style: const TextStyle(
@@ -308,7 +293,10 @@ class _ResultCard extends StatelessWidget {
                         : () async {
                             final uri = Uri.parse(result.pdfUrl!);
                             if (await canLaunchUrl(uri)) {
-                              launchUrl(uri, mode: LaunchMode.externalApplication);
+                              launchUrl(
+                                uri,
+                                mode: LaunchMode.externalApplication,
+                              );
                             }
                           },
                     child: Container(
