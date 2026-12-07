@@ -137,268 +137,245 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: SafeArea(
         child: RefreshIndicator(
-              onRefresh: _fetchCounts,
-              color: AppColors.teal800,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 118),
-                children: [
-                  Text(
-                    AppLocalizations.t('profile_title'),
-                    style: const TextStyle(
-                      color: AppColors.ink900,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  LiquidGlassSurface(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        // Avatar
-                        GestureDetector(
-                          onTap: _openEditName,
-                          child: Stack(
-                            children: [
-                              Container(
-                                width: 62,
-                                height: 62,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [Color(0xFFFFFFFF), Color(0xFFF9F9F9)],
-                                  ),
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0x0A000000),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  initials,
-                                  style: const TextStyle(
-                                    color: AppColors.teal800,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
+          onRefresh: _fetchCounts,
+          color: AppColors.teal800,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 118),
+            children: [
+              Text(
+                AppLocalizations.t('profile_title'),
+                style: const TextStyle(
+                  color: AppColors.ink900,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 18),
+              LiquidGlassSurface(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    // Avatar
+                    GestureDetector(
+                      onTap: _openEditName,
+                      child: Stack(
+                        children: [
+                          Container(
+                            width: 62,
+                            height: 62,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFFFFFFF), Color(0xFFF9F9F9)],
                               ),
-                              Positioned(
-                                right: 0,
-                                bottom: 0,
-                                child: Container(
-                                  width: 21,
-                                  height: 21,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.92),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: AppColors.teal800.withValues(
-                                        alpha: 0.16,
-                                      ),
-                                      width: 1.2,
-                                    ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.edit_rounded,
-                                    size: 11,
-                                    color: AppColors.teal800,
-                                  ),
-                                ),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.85),
                               ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                displayName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.ink900,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              Text(
-                                displayPhone,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: AppColors.ink500,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              if (widget.user?.patientCode != null) ...[
-                                const SizedBox(height: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.teal800.withValues(
-                                      alpha: 0.05,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: AppColors.teal800.withValues(
-                                        alpha: 0.10,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '#${widget.user!.patientCode}',
-                                    style: const TextStyle(
-                                      color: AppColors.teal800,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0x0A000000),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
                                 ),
                               ],
-                            ],
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              initials,
+                              style: const TextStyle(
+                                color: AppColors.teal800,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  _MenuCard(
-                    tiles: [
-                      _Tile(
-                        icon: Icons.calendar_month_rounded,
-                        title: AppLocalizations.t('my_bookings'),
-                        subtitle: _loadingCounts
-                            ? AppLocalizations.t('loading')
-                            : '${_counts?.appointments ?? 0} ${AppLocalizations.t('upcoming')}',
-                        onTap: () =>
-                            widget.onNavigateToTab(MainTab.appointments),
-                      ),
-                      _Tile(
-                        icon: Icons.file_copy_rounded,
-                        title: AppLocalizations.t('my_results'),
-                        subtitle: _loadingCounts
-                            ? AppLocalizations.t('loading')
-                            : '${_counts?.results ?? 0} ${AppLocalizations.t('reports')}',
-                        onTap: () => widget.onNavigateToTab(MainTab.results),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Account section
-                  _SectionLabel(
-                    label: AppLocalizations.t('about').toUpperCase(),
-                  ),
-                  const SizedBox(height: 8),
-                  _MenuCard(
-                    tiles: [
-                      _Tile(
-                        icon: Icons.support_agent_rounded,
-                        title: AppLocalizations.t('help_center'),
-                        onTap: widget.onHelp,
-                      ),
-                      _Tile(
-                        icon: Icons.privacy_tip_outlined,
-                        title: AppLocalizations.t('privacy'),
-                        onTap: widget.onPrivacy,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Preferences
-                  _SectionLabel(
-                    label: AppLocalizations.t('permissions').toUpperCase(),
-                  ),
-                  const SizedBox(height: 8),
-                  _MenuCard(
-                    tiles: [
-                      _Tile(
-                        icon: Icons.language_rounded,
-                        title: AppLocalizations.t('language'),
-                        rightLabel: nativeLanguageLabel,
-                        onTap: () => _showLanguagePicker(context),
-                      ),
-                      _Tile(
-                        icon: Icons.notifications_outlined,
-                        title: AppLocalizations.t('notif_title'),
-                        onTap: () {},
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Session
-                  _MenuCard(
-                    tiles: [
-                      _Tile(
-                        icon: Icons.logout_rounded,
-                        title: AppLocalizations.t('logout'),
-                        danger: true,
-                        onTap: () => _confirmSignOut(context),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Center(
-                    child: Text(
-                      'Tabeebi+ v1.0.0 - Kirkuk, Iraq',
-                      style: TextStyle(
-                        color: AppColors.ink400,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              width: 21,
+                              height: 21,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.teal800.withValues(
+                                    alpha: 0.16,
+                                  ),
+                                  width: 1.2,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.edit_rounded,
+                                size: 11,
+                                color: AppColors.teal800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.ink900,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          Text(
+                            displayPhone,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.ink500,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                          if (widget.user?.patientCode != null) ...[
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.teal800.withValues(
+                                  alpha: 0.05,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: AppColors.teal800.withValues(
+                                    alpha: 0.10,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                '#${widget.user!.patientCode}',
+                                style: const TextStyle(
+                                  color: AppColors.teal800,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              _MenuCard(
+                tiles: [
+                  _Tile(
+                    icon: Icons.calendar_month_rounded,
+                    title: AppLocalizations.t('my_bookings'),
+                    subtitle: _loadingCounts
+                        ? AppLocalizations.t('loading')
+                        : '${_counts?.appointments ?? 0} ${AppLocalizations.t('upcoming')}',
+                    onTap: () => widget.onNavigateToTab(MainTab.appointments),
+                  ),
+                  _Tile(
+                    icon: Icons.file_copy_rounded,
+                    title: AppLocalizations.t('my_results'),
+                    subtitle: _loadingCounts
+                        ? AppLocalizations.t('loading')
+                        : '${_counts?.results ?? 0} ${AppLocalizations.t('reports')}',
+                    onTap: () => widget.onNavigateToTab(MainTab.results),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 20),
+
+              // Account section
+              _SectionLabel(label: AppLocalizations.t('about').toUpperCase()),
+              const SizedBox(height: 8),
+              _MenuCard(
+                tiles: [
+                  _Tile(
+                    icon: Icons.support_agent_rounded,
+                    title: AppLocalizations.t('help_center'),
+                    onTap: widget.onHelp,
+                  ),
+                  _Tile(
+                    icon: Icons.privacy_tip_outlined,
+                    title: AppLocalizations.t('privacy'),
+                    onTap: widget.onPrivacy,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // Preferences
+              _SectionLabel(
+                label: AppLocalizations.t('permissions').toUpperCase(),
+              ),
+              const SizedBox(height: 8),
+              _MenuCard(
+                tiles: [
+                  _Tile(
+                    icon: Icons.language_rounded,
+                    title: AppLocalizations.t('language'),
+                    rightLabel: nativeLanguageLabel,
+                    onTap: () => _showLanguagePicker(context),
+                  ),
+                  _Tile(
+                    icon: Icons.notifications_outlined,
+                    title: AppLocalizations.t('notif_title'),
+                    onTap: () {},
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // Session
+              _MenuCard(
+                tiles: [
+                  _Tile(
+                    icon: Icons.logout_rounded,
+                    title: AppLocalizations.t('logout'),
+                    danger: true,
+                    onTap: () => _confirmSignOut(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Center(
+                child: Text(
+                  'Tabeebi+ v1.0.0 - Kirkuk, Iraq',
+                  style: TextStyle(
+                    color: AppColors.ink400,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
     );
   }
 
   Future<void> _openEditName() async {
-    final ctrl = TextEditingController(text: displayName);
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(AppLocalizations.t('edit_profile')),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: AppLocalizations.t('edit_name'),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppLocalizations.t('cancel_btn_text')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text(AppLocalizations.t('save_changes')),
-          ),
-        ],
-      ),
+      builder: (_) => _EditNameDialog(initialName: displayName),
     );
+    if (!mounted) return;
     if (result != null && result.isNotEmpty) {
       setState(() => _editedName = result);
     }
@@ -459,24 +436,153 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _confirmSignOut(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(AppLocalizations.t('logout')),
-        content: const Text('Are you sure you want to sign out?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.t('cancel_btn_text')),
+      builder: (ctx) => _ProfileDialogSurface(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppLocalizations.t('logout'),
+              style: const TextStyle(
+                color: AppColors.ink900,
+                fontSize: 21,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              AppLocalizations.t('logout_confirm'),
+              style: const TextStyle(color: AppColors.ink500, fontSize: 14),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(AppLocalizations.t('cancel_btn_text')),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.red500,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(AppLocalizations.t('logout')),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed == true) widget.onSignOut();
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _ctrl = TextEditingController(
+    text: widget.initialName,
+  );
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _ProfileDialogSurface(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppLocalizations.t('edit_profile'),
+            style: const TextStyle(
+              color: AppColors.ink900,
+              fontSize: 21,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.red500),
-            child: Text(AppLocalizations.t('logout')),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: AppCardStyle.decoration(radius: 16, elevated: false),
+            child: TextField(
+              controller: _ctrl,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => Navigator.pop(context, _ctrl.text.trim()),
+              decoration: InputDecoration(
+                hintText: AppLocalizations.t('edit_name'),
+                border: InputBorder.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(AppLocalizations.t('cancel_btn_text')),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, _ctrl.text.trim()),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.teal700,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(AppLocalizations.t('save_changes')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
-    if (confirmed == true) widget.onSignOut();
+  }
+}
+
+class _ProfileDialogSurface extends StatelessWidget {
+  const _ProfileDialogSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 26, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: LiquidGlassSurface(
+          padding: const EdgeInsets.all(22),
+          child: SingleChildScrollView(child: child),
+        ),
+      ),
+    );
   }
 }
 
@@ -566,10 +672,7 @@ class _TileWidget extends StatelessWidget {
                     AppColors.red100.withValues(alpha: 0.65),
                     Colors.white.withValues(alpha: 0.25),
                   ]
-                : [
-                    const Color(0xFFFFFFFF),
-                    const Color(0xFFF9F9F9),
-                  ],
+                : [const Color(0xFFFFFFFF), const Color(0xFFF9F9F9)],
           ),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
