@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -245,11 +247,25 @@ class _LanguagePillState extends State<_LanguagePill> {
   }
 }
 
-class _WelcomeCopyPanel extends StatelessWidget {
+class _WelcomeCopyPanel extends StatefulWidget {
   const _WelcomeCopyPanel({required this.onRegister, required this.onLogin});
 
   final VoidCallback onRegister;
   final VoidCallback onLogin;
+
+  @override
+  State<_WelcomeCopyPanel> createState() => _WelcomeCopyPanelState();
+}
+
+class _WelcomeCopyPanelState extends State<_WelcomeCopyPanel> {
+  bool _navigating = false;
+
+  Future<void> _navigate(VoidCallback action) async {
+    if (_navigating) return;
+    _navigating = true;
+    await Future<void>.delayed(const Duration(milliseconds: 110));
+    if (mounted) action();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +318,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
                 ],
               ),
               child: FilledButton(
-                onPressed: onRegister,
+                onPressed: () => _navigate(widget.onRegister),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                   backgroundColor: Colors.transparent,
@@ -326,7 +342,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
           Center(
             child: _PressFeedback(
               child: TextButton(
-                onPressed: onLogin,
+                onPressed: () => _navigate(widget.onLogin),
                 style: TextButton.styleFrom(
                   backgroundColor: const Color(0x12FFFFFF),
                   overlayColor: Colors.white,
@@ -372,13 +388,31 @@ class _PressFeedback extends StatefulWidget {
 
 class _PressFeedbackState extends State<_PressFeedback> {
   bool _pressed = false;
+  Timer? _release;
+
+  @override
+  void dispose() {
+    _release?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Listener(
-      onPointerDown: (_) => setState(() => _pressed = true),
-      onPointerUp: (_) => setState(() => _pressed = false),
-      onPointerCancel: (_) => setState(() => _pressed = false),
+      onPointerDown: (_) {
+        _release?.cancel();
+        setState(() => _pressed = true);
+      },
+      onPointerUp: (_) {
+        _release?.cancel();
+        _release = Timer(const Duration(milliseconds: 90), () {
+          if (mounted) setState(() => _pressed = false);
+        });
+      },
+      onPointerCancel: (_) {
+        _release?.cancel();
+        setState(() => _pressed = false);
+      },
       child: AnimatedScale(
         scale: _pressed ? 0.96 : 1,
         duration: const Duration(milliseconds: 130),

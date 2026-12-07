@@ -83,7 +83,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       leading: const _PhonePrefix(),
                       child: TextField(
                         controller: phone,
-                        onChanged: (_) => setState(() {}),
                         keyboardType: TextInputType.phone,
                         decoration: _plainInputDecoration('750 123 4567'),
                       ),
@@ -91,34 +90,63 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 14),
                     const _PrivacyNotice(),
                     const SizedBox(height: 30),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: valid ? AppShadows.button : null,
-                      ),
-                      child: FilledButton(
-                        onPressed: valid
-                            ? () => widget.onOtp(
-                                "",
-                                phone.text.replaceAll(RegExp(r'\D'), ''),
-                              )
-                            : null,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56),
-                          backgroundColor: AppColors.teal700,
-                          disabledBackgroundColor: const Color(0xFFE2E4E4),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: phone,
+                      builder: (context, value, child) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOutCubic,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          gradient: valid
+                              ? const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.teal600,
+                                    AppColors.teal700,
+                                    AppColors.teal800,
+                                  ],
+                                )
+                              : const LinearGradient(
+                                  colors: [
+                                    Color(0xFFE9EBEB),
+                                    Color(0xFFE1E4E4),
+                                  ],
+                                ),
+                          border: Border.all(color: Colors.white, width: 1),
+                          boxShadow: valid
+                              ? const [
+                                  BoxShadow(
+                                    color: Color(0x260D4A46),
+                                    blurRadius: 14,
+                                    offset: Offset(0, 5),
+                                  ),
+                                ]
+                              : AppCardStyle.shadows,
                         ),
-                        child: Text(
-                          AppLocalizations.t('continue_btn'),
-                          style: TextStyle(
-                            color: valid ? Colors.white : AppColors.ink400,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 16,
+                        child: FilledButton(
+                          onPressed: valid
+                              ? () => widget.onOtp(
+                                  "",
+                                  phone.text.replaceAll(RegExp(r'\D'), ''),
+                                )
+                              : null,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                            backgroundColor: Colors.transparent,
+                            disabledBackgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                          child: Text(
+                            AppLocalizations.t('continue_btn'),
+                            style: TextStyle(
+                              color: valid ? Colors.white : AppColors.ink400,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                       ),
@@ -237,36 +265,32 @@ class _LoginSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 2,
-      children: [
-        const Text(
-          'Already have an account?',
-          style: TextStyle(
-            color: AppColors.ink500,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        TextButton(
-          onPressed: onLogin,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            minimumSize: const Size(0, 42),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          child: Text(
-            AppLocalizations.t('btn_login'),
-            style: const TextStyle(
-              color: AppColors.teal700,
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
+    return LiquidGlassSurface(
+      radius: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 2,
+        children: [
+          TextButton(
+            onPressed: onLogin,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 42),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              AppLocalizations.t('btn_login'),
+              style: const TextStyle(
+                color: AppColors.teal700,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -281,18 +305,7 @@ class _InputWrap extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.teal200.withValues(alpha: 0.50)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.teal700.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppCardStyle.decoration(radius: 16, elevated: false),
       child: Row(
         children: [
           leading,

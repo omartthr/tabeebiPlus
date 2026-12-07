@@ -91,6 +91,7 @@ class TabeebiRoot extends StatefulWidget {
 
 class _TabeebiRootState extends State<TabeebiRoot> {
   RootFlow flow = RootFlow.welcome;
+  bool _authBackwards = false;
   MainTab tab = MainTab.home;
   StackScreen stack = StackScreen.main;
   final List<StackScreen> _screenHistory = [];
@@ -185,6 +186,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     if (restoringSession) return;
     if (flow != RootFlow.main) {
       setState(() {
+        _authBackwards = true;
         flow = flow == RootFlow.otp
             ? (pendingIsLogin ? RootFlow.login : RootFlow.register)
             : RootFlow.welcome;
@@ -215,8 +217,14 @@ class _TabeebiRootState extends State<TabeebiRoot> {
       return WelcomeScreen(
         currentLanguage: widget.currentLanguage,
         onLanguageChanged: widget.onLanguageChanged,
-        onLogin: () => setState(() => flow = RootFlow.login),
-        onRegister: () => setState(() => flow = RootFlow.register),
+        onLogin: () => setState(() {
+          _authBackwards = false;
+          flow = RootFlow.login;
+        }),
+        onRegister: () => setState(() {
+          _authBackwards = false;
+          flow = RootFlow.register;
+        }),
       );
     }
     if (flow == RootFlow.login) {
@@ -224,24 +232,32 @@ class _TabeebiRootState extends State<TabeebiRoot> {
         onBack: _handleBack,
         api: api,
         onOtp: (phone) => setState(() {
+          _authBackwards = false;
           pendingPhone = phone;
           pendingName = null;
           pendingIsLogin = true;
           flow = RootFlow.otp;
         }),
-        onRegister: () => setState(() => flow = RootFlow.register),
+        onRegister: () => setState(() {
+          _authBackwards = false;
+          flow = RootFlow.register;
+        }),
       );
     }
     if (flow == RootFlow.register) {
       return RegisterScreen(
         onBack: _handleBack,
         onOtp: (name, phone) => setState(() {
+          _authBackwards = false;
           pendingName = name;
           pendingPhone = phone;
           pendingIsLogin = false;
           flow = RootFlow.otp;
         }),
-        onLogin: () => setState(() => flow = RootFlow.login),
+        onLogin: () => setState(() {
+          _authBackwards = true;
+          flow = RootFlow.login;
+        }),
       );
     }
     if (flow == RootFlow.otp) {
@@ -358,10 +374,30 @@ class _TabeebiRootState extends State<TabeebiRoot> {
         if (!didPop) _handleBack();
       },
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 280),
+        duration: flow == RootFlow.main
+            ? const Duration(milliseconds: 280)
+            : const Duration(milliseconds: 240),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
         transitionBuilder: (child, animation) {
+          if (flow != RootFlow.main) {
+            return AnimatedBuilder(
+              animation: animation,
+              child: child,
+              builder: (context, child) =>
+                  animation.status == AnimationStatus.reverse
+                  ? child!
+                  : FractionalTranslation(
+                      translation: Offset(
+                        (_authBackwards ? -1 : 1) *
+                            (1 -
+                                Curves.easeOutCubic.transform(animation.value)),
+                        0,
+                      ),
+                      child: child,
+                    ),
+            );
+          }
           return FadeTransition(
             opacity: animation,
             child: SlideTransition(
