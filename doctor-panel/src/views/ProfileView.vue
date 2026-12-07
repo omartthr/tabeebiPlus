@@ -14,10 +14,10 @@
     <div v-else style="padding:24px;display:flex;flex-direction:column;gap:24px;max-width:948px">
 
       <!-- Doctor Rating -->
-      <div style="background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:space-between">
+      <div glass class="panel" style="padding:24px;display:flex;align-items:center;justify-content:space-between">
         <div>
-          <h2 style="font-size:18px;color:#1a1a1a;margin-bottom:4px">Doktor Puanı</h2>
-          <p style="color:#666;font-size:13px;margin:0">Hastalarınızdan aldığınız ortalama puan.</p>
+          <h2 style="font-size:18px;color:var(--ink-900);margin-bottom:4px">Doktor Puanı</h2>
+          <p style="color:var(--ink-500);font-size:13px;margin:0">Hastalarınızdan aldığınız ortalama puan.</p>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end">
           <div style="display:flex;gap:4px;margin-bottom:4px">
@@ -38,8 +38,8 @@
       </div>
 
       <!-- Profile Info -->
-      <div style="background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.05)">
-        <h2 style="font-size:18px;color:#1a1a1a;margin-bottom:20px">Profil Bilgileri</h2>
+      <div glass class="panel" style="padding:24px">
+        <h2 style="font-size:18px;color:var(--ink-900);margin-bottom:20px">Profil Bilgileri</h2>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
           <div>
             <label style="font-size:13px;font-weight:700;color:var(--ink-500);display:block;margin-bottom:6px">Ad Soyad</label>
@@ -77,8 +77,8 @@
               <textarea v-model="locAddr"
                 style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--ink-200);font-size:14px;font-weight:600;height:120px;resize:none;box-sizing:border-box"
                 placeholder="Örn: Mansour Mah. 14. Sokak, No: 5, Bağdat" />
-              <div style="margin-top:12px;padding:12px;background:var(--teal-50);border-radius:10px;font-size:12px;color:var(--teal-700);font-weight:500">
-                📍 Seçilen Koordinatlar: {{ locLat ? locLat.toFixed(5) : '??' }}, {{ locLng ? locLng.toFixed(5) : '??' }}
+              <div style="margin-top:12px;padding:12px;background:var(--teal-50);border-radius:10px;font-size:12px;color:var(--teal-700);font-weight:500;display:flex;align-items:center;gap:6px">
+                <IPin :size="14" /> Seçilen Koordinatlar: {{ locLat ? locLat.toFixed(5) : '??' }}, {{ locLng ? locLng.toFixed(5) : '??' }}
               </div>
             </div>
           </div>
@@ -86,14 +86,14 @@
       </div>
 
       <!-- Schedule -->
-      <div style="background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.05)">
+      <div glass class="panel" style="padding:24px">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
           <div style="width:40px;height:40px;border-radius:10px;background:var(--teal-50);color:var(--teal-700);display:flex;align-items:center;justify-content:center">
             <IClock :size="20" />
           </div>
           <div>
-            <h2 style="font-size:18px;color:#1a1a1a;margin:0">Randevu Saat Aralıkları</h2>
-            <p style="color:#666;font-size:13px;margin:2px 0 0 0">Her gün için aktif randevu saatlerini belirleyin. Mobil uygulamada görünür.</p>
+            <h2 style="font-size:18px;color:var(--ink-900);margin:0">Randevu Saat Aralıkları</h2>
+            <p style="color:var(--ink-500);font-size:13px;margin:2px 0 0 0">Her gün için aktif randevu saatlerini belirleyin. Mobil uygulamada görünür.</p>
           </div>
         </div>
 
@@ -101,7 +101,7 @@
           <!-- Days list -->
           <div style="width:200px;display:flex;flex-direction:column;gap:8px;flex-shrink:0">
             <button v-for="day in DAYS" :key="day.id" @click="selectedDay = day.id"
-              :style="{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 16px', borderRadius:'10px', border:'none', background: selectedDay===day.id?'var(--teal-700)':'var(--ink-50)', color: selectedDay===day.id?'white':'var(--ink-700)', fontWeight:700, fontSize:'14px', cursor:'pointer', transition:'all 0.2s' }">
+              :style="{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 16px', borderRadius:'10px', border:'none', background: selectedDay===day.id?'var(--teal-700)':'var(--ink-50)', color: selectedDay===day.id?'#103544':'var(--ink-700)', fontWeight:700, fontSize:'14px', cursor:'pointer' }">
               {{ day.label }}
               <div :style="{ width:'8px', height:'8px', borderRadius:'50%', background: schedule[day.id]?.isOpen ? (selectedDay===day.id?'white':'var(--teal-500)') : 'var(--ink-200)' }" />
             </button>
@@ -124,9 +124,9 @@
 
             <div v-if="schedule[selectedDay]?.isOpen" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
               <button v-for="slot in TIME_SLOTS" :key="slot" @click="toggleSlot(selectedDay, slot)"
-                :style="{ padding:'16px', borderRadius:'12px', border: `1.5px solid ${schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-200)'}`, background: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-50)':'white', color: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-400)', fontWeight:700, fontSize:'14px', display:'flex', alignItems:'center', justifyContent:'space-between', cursor:'pointer', transition:'all 0.15s' }">
+                :style="{ padding:'16px', borderRadius:'12px', border: `1.5px solid ${schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-200)'}`, background: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-50)':'var(--surface)', color: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-400)', fontWeight:700, fontSize:'14px', display:'flex', alignItems:'center', justifyContent:'space-between', cursor:'pointer', transition:'all 0.15s' }">
                 {{ slot }}
-                <div v-if="schedule[selectedDay]?.slots.includes(slot)" style="width:20px;height:20px;border-radius:50%;background:var(--teal-700);color:white;display:flex;align-items:center;justify-content:center"><ICheck :size="12" :stroke="3" /></div>
+                <div v-if="schedule[selectedDay]?.slots.includes(slot)" style="width:20px;height:20px;border-radius:50%;background:var(--teal-700);color:#103544;display:flex;align-items:center;justify-content:center"><ICheck :size="12" :stroke="3" /></div>
                 <div v-else style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink-200)" />
               </button>
             </div>
@@ -147,9 +147,9 @@
       </div>
 
       <!-- Logout -->
-      <div style="background:white;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.05)">
-        <h2 style="margin-bottom:8px;font-size:18px;color:#1a1a1a">Hesap İşlemleri</h2>
-        <p style="color:#666;margin-bottom:20px;font-size:14px">Oturumunuzu sonlandırmak için aşağıdaki butonu kullanabilirsiniz.</p>
+      <div glass class="panel" style="padding:24px">
+        <h2 style="margin-bottom:8px;font-size:18px;color:var(--ink-900)">Hesap İşlemleri</h2>
+        <p style="color:var(--ink-500);margin-bottom:20px;font-size:14px">Oturumunuzu sonlandırmak için aşağıdaki butonu kullanabilirsiniz.</p>
         <button @click="handleLogout" style="background-color:#ff4d4f;color:white;border:none;padding:12px 24px;border-radius:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -169,7 +169,7 @@ import { ref, shallowRef, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRequireDoctor, clearDoctorSession, setDoctorSession } from '@/composables/useDoctor'
 import { getDoctorScheduleAction, getDoctorRegistrationAction, getDoctorInfoAction, updateDoctorProfileAction } from '@/actions/doctorActions'
-import { IClock, ICheck } from '@/components/ui/icons'
+import { IClock, ICheck, IPin } from '@/components/ui/icons'
 
 const DAYS = [
   { id:'mon', label:'Pazartesi' }, { id:'tue', label:'Salı' }, { id:'wed', label:'Çarşamba' },

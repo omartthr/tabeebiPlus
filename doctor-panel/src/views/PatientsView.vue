@@ -13,7 +13,7 @@
       </div>
     </div>
 
-    <div class="panel fade-up" style="padding:0">
+    <div glass class="panel fade-up" style="padding:0">
       <div class="patient-list">
         <div class="list-header" style="display:grid;grid-template-columns:1.5fr 1.5fr 1.5fr 1.2fr 40px;padding:16px 24px;border-bottom:1px solid var(--ink-100);font-size:13px;font-weight:700;color:var(--ink-500);letter-spacing:0.5px">
           <div>HASTA</div><div>İLETİŞİM</div><div>SON ŞİKAYET</div><div>SON TARİH</div><div />
@@ -64,7 +64,7 @@
               <AvatarComp :initials="toInitials(selectedPatient.name)" :hue="selectedPatient.avatar_hue" :size="48" :rounded="14" />
               <div style="flex:1">
                 <div style="font-size:16px;font-weight:700;color:var(--ink-900)">{{ selectedPatient.name }}</div>
-                <div style="font-size:13px;color:var(--ink-500);margin-top:2px;font-weight:500">📞 {{ selectedPatient.phone }}</div>
+                <div style="font-size:13px;color:var(--ink-500);margin-top:2px;font-weight:500;display:flex;align-items:center;gap:6px"><IPhone :size="14" /> {{ selectedPatient.phone }}</div>
               </div>
             </div>
           </div>
@@ -75,14 +75,14 @@
             <div v-else style="display:flex;flex-direction:column;gap:12px">
               <div v-for="a in history" :key="a.id" style="display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--ink-100);border-radius:14px;background:white">
                 <div style="display:flex;justify-content:space-between;align-items:center">
-                  <div style="font-size:13px;font-weight:700;color:var(--ink-700)">
-                    📅 {{ a.date && a.date.includes('-') ? new Date(a.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : a.date }} · {{ a.time }}
+                  <div style="font-size:13px;font-weight:700;color:var(--ink-700);display:flex;align-items:center;gap:6px">
+                    <ICal :size="14" /> {{ a.date && a.date.includes('-') ? new Date(a.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : a.date }} · {{ a.time }}
                   </div>
                   <StatusBadge :status="a.status" />
                 </div>
-                <div style="font-size:14px;font-weight:600;color:var(--ink-900)">🩺 Şikayet: {{ a.reason ?? '-' }}</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ink-900);display:flex;align-items:center;gap:6px"><ISteth :size="15" /> Şikayet: {{ a.reason ?? '-' }}</div>
                 <div v-if="a.notes" style="font-size:12px;color:var(--ink-600);background:var(--ink-50);padding:10px 12px;border-radius:10px;font-weight:500;line-height:1.5">Not: {{ a.notes }}</div>
-                <a v-if="a.pdf_url" :href="a.pdf_url" target="_blank" rel="noreferrer" class="btn btn-sm btn-outline" style="margin-top:4px;height:36px;font-size:12px;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none">📄 Tıbbi Raporu Görüntüle (PDF)</a>
+                <a v-if="a.pdf_url" :href="a.pdf_url" target="_blank" rel="noreferrer" class="btn btn-sm btn-outline" style="margin-top:4px;height:36px;font-size:12px;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none"><IDoc :size="14" /> Tıbbi Raporu Görüntüle (PDF)</a>
               </div>
             </div>
           </div>
@@ -102,7 +102,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRequireDoctor } from '@/composables/useDoctor'
 import { getDoctorPatientsAction, getPatientHistoryAction } from '@/actions/doctorActions'
-import { ISearch, IPhone, IChevR, IX } from '@/components/ui/icons'
+import { ISearch, IPhone, IChevR, IX, ICal, ISteth, IDoc } from '@/components/ui/icons'
 import AvatarComp from '@/components/ui/AvatarComp.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 

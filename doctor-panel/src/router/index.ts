@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { DEV_SKIP_DOCTOR_LOGIN } from '@/config/devPreview'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -14,4 +15,9 @@ export const router = createRouter({
     { path: '/profile', component: () => import('@/views/ProfileView.vue') },
     { path: '/results', component: () => import('@/views/ResultsView.vue') },
   ]
+})
+
+// Temporary local preview: the auth routes remain registered for easy restoration.
+router.beforeEach((to) => {
+  if (DEV_SKIP_DOCTOR_LOGIN && to.path.startsWith('/auth')) return '/dashboard'
 })

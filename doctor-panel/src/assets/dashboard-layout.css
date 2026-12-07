@@ -1,0 +1,174 @@
+/* Placement & collapsible hover sidebar: keep the existing glass material. */
+
+liquid-glass.app .sidebar {
+  width: 78px;
+  flex: 0 0 78px;
+  padding: 18px 12px 14px;
+  overflow: hidden;
+  transition: width .28s cubic-bezier(0.22, 1, 0.36, 1), flex-basis .28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: width;
+}
+liquid-glass.app .sb-brand {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 7px 16px;
+}
+liquid-glass.app .sb-logo { flex-shrink: 0; }
+liquid-glass.app .sb-brand-text,
+liquid-glass.app .sb-doctor-text,
+liquid-glass.app .sb-label {
+  opacity: 0;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transform: translateX(-6px);
+  transition:
+    opacity .2s ease,
+    transform .24s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width .28s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left .24s ease;
+}
+liquid-glass.app .sb-section-label {
+  opacity: 0;
+  max-height: 0;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity .18s ease, max-height .24s ease, margin .24s ease;
+}
+liquid-glass.app .sb-item {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 11px 18px;
+  position: relative;
+}
+liquid-glass.app .sb-item svg { flex-shrink: 0; }
+liquid-glass.app .sb-item .badge-count {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+  transition: all .22s ease;
+}
+liquid-glass.app .sb-doctor {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 8px;
+}
+liquid-glass.app .sb-doctor > :first-child { flex-shrink: 0; }
+
+@media (min-width: 601px) {
+  liquid-glass.app .sidebar:hover,
+  liquid-glass.app .sidebar:focus-within {
+    width: 232px;
+    flex-basis: 232px;
+  }
+  liquid-glass.app .sidebar:hover .sb-brand-text,
+  liquid-glass.app .sidebar:focus-within .sb-brand-text,
+  liquid-glass.app .sidebar:hover .sb-doctor-text,
+  liquid-glass.app .sidebar:focus-within .sb-doctor-text {
+    opacity: 1;
+    max-width: 150px;
+    margin-left: 11px;
+    transform: translateX(0);
+  }
+  liquid-glass.app .sidebar:hover .sb-label,
+  liquid-glass.app .sidebar:focus-within .sb-label {
+    opacity: 1;
+    max-width: 150px;
+    margin-left: 12px;
+    transform: translateX(0);
+  }
+  liquid-glass.app .sidebar:hover .sb-section-label,
+  liquid-glass.app .sidebar:focus-within .sb-section-label {
+    opacity: 1;
+    max-height: 22px;
+    margin: 4px 0 8px;
+  }
+  liquid-glass.app .sidebar:hover .sb-item .badge-count,
+  liquid-glass.app .sidebar:focus-within .sb-item .badge-count {
+    position: static;
+    margin-left: auto;
+    width: auto;
+    height: auto;
+    min-width: 20px;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+}
+
+.doctor-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(420px, .68fr);
+  gap: 14px;
+  align-content: start;
+}
+.doctor-dashboard > .topbar {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 2px 2px 0;
+}
+.doctor-dashboard .topbar .greet h1 { font-size: clamp(21px, 1.9vw, 26px); }
+.doctor-dashboard .topbar .greet .sub { font-size: 12px; }
+.doctor-dashboard .topbar-actions .btn { height: 38px; padding: 0 16px; font-size: 13px; }
+.doctor-dashboard > .doctor-hero {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 276px;
+  pointer-events: none;
+}
+.doctor-dashboard > .stats-grid {
+  grid-column: 2;
+  grid-row: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  align-self: stretch;
+}
+.doctor-dashboard > .overview-grid {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  grid-template-columns: minmax(0, 1.6fr) minmax(420px, .68fr);
+  gap: 14px;
+  margin: 0;
+}
+.doctor-dashboard > .panel {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+@media (max-width: 1120px) {
+  .doctor-dashboard { grid-template-columns: minmax(0, 1fr); }
+  .doctor-dashboard > .topbar,
+  .doctor-dashboard > .doctor-hero,
+  .doctor-dashboard > .stats-grid,
+  .doctor-dashboard > .overview-grid,
+  .doctor-dashboard > .panel { grid-column: 1; grid-row: auto; }
+  .doctor-dashboard > .doctor-hero { min-height: 260px; }
+  .doctor-dashboard > .overview-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  liquid-glass.app .sidebar { width: 68px; flex-basis: 68px; padding: 14px 8px; }
+  liquid-glass.app .sb-item { padding: 11px 17px; }
+}
+
+@media (max-width: 600px) {
+  liquid-glass.app {
+    background: #07343d url('/backdrops/welcome_hero.png') center top / cover no-repeat;
+  }
+  liquid-glass.app .sidebar { width: 100%; flex-basis: auto; }
+  liquid-glass.app .sb-item { justify-content: center; padding: 8px; }
+  .doctor-dashboard { gap: 12px; }
+  .doctor-dashboard > .doctor-hero { min-height: 220px; }
+  .doctor-dashboard > .stats-grid { gap: 10px; }
+  .doctor-dashboard > .overview-grid { gap: 12px; }
+}

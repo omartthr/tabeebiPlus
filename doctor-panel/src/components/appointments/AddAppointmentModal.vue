@@ -29,7 +29,7 @@
           <input :style="inp" type="date" v-model="date" :min="initialDate" />
           <!-- Time Picker -->
           <div style="position:relative">
-            <button type="button" @click="timeOpen = !timeOpen" :style="{ ...inp, cursor: 'pointer', textAlign: 'left', display: 'block', lineHeight: '1.5' }">{{ time }}</button>
+            <button type="button" class="drawer-field" @click="timeOpen = !timeOpen" :style="{ ...inp, cursor: 'pointer', textAlign: 'left', display: 'block', lineHeight: '1.5' }">{{ time }}</button>
             <div v-if="timeOpen" style="position:absolute;top:110%;left:0;right:0;z-index:100;background:var(--surface);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border:1px solid var(--ink-100);display:flex;overflow:hidden">
               <div style="flex:1;max-height:200px;overflow-y:auto;border-right:1px solid var(--ink-100)">
                 <div v-for="h in filteredHours" :key="h"
@@ -57,7 +57,7 @@
       <div class="detail-section">
         <div class="detail-label">Muayene Detayları</div>
         <input :style="inp" placeholder="Şikayet / Muayene türü" v-model="reason" />
-        <div :style="{ ...inp, marginTop:'8px', color:'var(--ink-500)', cursor:'default', display:'block', lineHeight:'1.5' }">
+        <div class="drawer-field" :style="{ ...inp, marginTop:'8px', color:'var(--ink-500)', cursor:'default', display:'block', lineHeight:'1.5' }">
           {{ price !== null ? `${price.toLocaleString('tr-TR')} IQD` : 'Ücret yükleniyor…' }}
         </div>
         <textarea :style="{ ...inp, marginTop:'8px', resize:'vertical', minHeight:'72px', display:'block' }" placeholder="Notlar (isteğe bağlı)" v-model="notes" />

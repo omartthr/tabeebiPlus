@@ -48,7 +48,7 @@
         <button class="btn btn-danger" style="flex:1" @click="$emit('report', apt); $emit('close')">Şikayet Et</button>
       </template>
       <template v-else>
-        <button v-if="apt.status === 'confirmed'" class="btn" style="flex:1;background:var(--teal-600);color:#ffffff;border:none" :disabled="saving" @click="changeStatus('completed')">Tamamlandı</button>
+        <button v-if="apt.status === 'confirmed'" class="btn" style="flex:1;background:var(--teal-600);color:#103544;border:none" :disabled="saving" @click="changeStatus('completed')">Tamamlandı</button>
         <button v-else class="btn btn-primary" style="flex:1" :disabled="saving" @click="changeStatus('confirmed')">Onayla</button>
         <button class="btn btn-danger" :disabled="saving" @click="changeStatus('cancelled')"><IX :size="16" /> İptal</button>
       </template>
@@ -85,7 +85,7 @@ async function changeStatus(s: AptStatus) {
     await insertNotificationAction({
       patient_id: props.apt.patient.id,
       unread: true,
-      title: 'Muayeneniz Tamamlandı! ⭐',
+      title: 'Muayeneniz Tamamlandı!',
       body: `${props.doctorName || 'Doktorunuz'} ile olan randevunuz tamamlandı. Doktorunuzu değerlendirmek ister misiniz?`,
       type: 'rating',
       time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),

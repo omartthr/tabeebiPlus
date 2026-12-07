@@ -1,6 +1,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getDoctorByPhone, clearAuthToken } from '@/actions/doctorActions'
+import { DEV_SKIP_DOCTOR_LOGIN } from '@/config/devPreview'
 
 export type DoctorSession = {
   id: string
@@ -18,12 +19,18 @@ export type DoctorSession = {
 
 const SESSION_KEY = 'tabeebi_doctor_session'
 
+const previewDoctor: DoctorSession = {
+  id: 'dev-preview', phone: '', name: 'Önizleme', surname: '',
+  specialty: 'Yerel geliştirme', clinic_name: 'Doktor paneli önizlemesi',
+  status: 'approved',
+}
+
 export function getDoctorSession(): DoctorSession | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
-    return raw ? (JSON.parse(raw) as DoctorSession) : null
+    return raw ? (JSON.parse(raw) as DoctorSession) : (DEV_SKIP_DOCTOR_LOGIN ? previewDoctor : null)
   } catch {
-    return null
+    return DEV_SKIP_DOCTOR_LOGIN ? previewDoctor : null
   }
 }
 
@@ -41,6 +48,9 @@ export function useRequireDoctor() {
   const doctor  = ref<DoctorSession | null>(session)
   const loading = ref(false)
   const router  = useRouter()
+
+  // Temporary local preview: keep the original authentication block below intact.
+  if (DEV_SKIP_DOCTOR_LOGIN) return { doctor, loading }
 
   onMounted(async () => {
     if (!session) {

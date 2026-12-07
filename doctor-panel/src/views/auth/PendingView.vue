@@ -26,7 +26,7 @@
       <ul class="pending-steps" style="text-align:left;margin-bottom:28px">
         <li><div class="step-circle done">✓</div>WhatsApp ile doğrulama yapıldı</li>
         <li><div class="step-circle done">✓</div>Başvuru formu gönderildi</li>
-        <li><div class="step-circle wait">⏳</div>Ekibimiz başvurunuzu inceliyor</li>
+        <li><div class="step-circle wait"><IClock :size="14" /></div>Ekibimiz başvurunuzu inceliyor</li>
         <li><div class="step-circle next">4</div>Onay bildirimi WhatsApp'a gelecek</li>
       </ul>
 
@@ -43,6 +43,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getDoctorSession, clearDoctorSession } from '@/composables/useDoctor'
 import { getDoctorByPhone } from '@/actions/doctorActions'
+import { IClock } from '@/components/ui/icons'
 
 const router  = useRouter()
 const name    = ref('')

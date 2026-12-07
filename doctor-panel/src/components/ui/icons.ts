@@ -42,3 +42,5 @@ export const IUp   = defineComponent({ ...base, render() { return svg(this, [h('
 export const IDown = defineComponent({ ...base, render() { return svg(this, [h('path',{d:'M7 7l10 10M17 7v10H7'})]) } })
 export const IGraph= defineComponent({ ...base, render() { return svg(this, [h('path',{d:'M3 17l6-6 4 4 8-8M17 7h4v4'})]) } })
 export const IAlert= defineComponent({ ...base, render() { return svg(this, [h('circle',{cx:'12',cy:'12',r:'10'}),h('path',{d:'M12 8v4M12 16h.01'})]) } })
+export const IPin  = defineComponent({ ...base, render() { return svg(this, [h('path',{d:'M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0z'}),h('circle',{cx:'12',cy:'10',r:'3'})]) } })
+export const ISteth= defineComponent({ ...base, render() { return svg(this, [h('path',{d:'M4 4v5a4 4 0 0 0 8 0V4M8 13v3a4 4 0 0 0 8 0v-2'}),h('circle',{cx:'18',cy:'12',r:'2'})]) } })

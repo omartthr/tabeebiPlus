@@ -1,9 +1,9 @@
 <template>
-  <div v-if="!loading && doctor">
+  <div v-if="!loading && doctor" class="doctor-dashboard">
     <!-- Topbar -->
     <div class="topbar">
       <div class="greet">
-        <h1>Günaydın, {{ doctor.name }} Hk. 👋</h1>
+        <h1>Günaydın, {{ doctor.name }} Hk.</h1>
         <div class="sub">{{ TR_DAYS_LONG[todayDow] }}, {{ TODAY.getDate() }} {{ TR_MONTHS_LONG[TODAY.getMonth()] }} {{ TODAY.getFullYear() }} · {{ clinicName }}</div>
       </div>
       <div class="topbar-actions">
@@ -11,6 +11,8 @@
         <button class="btn btn-primary" @click="showAddModal = true"><IPlus :size="16" /> Randevu Ekle</button>
       </div>
     </div>
+
+    <div class="doctor-hero" aria-hidden="true" />
 
     <StatsGrid
       :totalToday="todayStats.total"
@@ -20,7 +22,14 @@
       :yesterdayCount="todayStats.yesterdayCount"
     />
 
-    <div class="panel fade-up">
+    <DashboardOverview
+      :appointments="apts"
+      :total="todayStats.total"
+      :pending="todayStats.pending"
+      :completed="todayStats.completed"
+    />
+
+    <div glass class="panel fade-up">
       <div class="panel-head">
         <div>
           <div class="panel-title">Randevular</div>
@@ -81,7 +90,7 @@
             <template v-if="getSlotApts(hourStr).length > 0">
               <div v-for="a in getSlotApts(hourStr)" :key="a.id"
                 @click="selectedApt = a"
-                :style="{ flex:1, display:'flex', alignItems:'center', gap:'12px', padding:'10px 14px', background:'white', border:`1.5px solid ${a.status === 'pending' ? '#d59528' : '#0d7377'}`, borderRadius:'12px', cursor:'pointer' }">
+                :style="{ flex:1, display:'flex', alignItems:'center', gap:'12px', padding:'10px 14px', background:'var(--surface)', border:`1.5px solid ${a.status === 'pending' ? 'var(--amber-600)' : 'var(--teal-700)'}`, borderRadius:'12px', cursor:'pointer' }">
                 <AvatarComp :initials="a.patient.initials" :hue="a.patient.hue" :size="36" :rounded="10" />
                 <div style="flex:1">
                   <div style="font-size:13px;font-weight:700;color:var(--ink-900)">{{ a.patient.name }}</div>
@@ -91,7 +100,7 @@
               </div>
             </template>
             <button v-else :disabled="isSlotPast(hourStr)" @click="openAddWithTime(hourStr)"
-              :style="{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', height:'48px', background: isSlotPast(hourStr) ? 'var(--ink-50)' : 'white', border:'1.5px dashed var(--ink-200)', borderRadius:'12px', fontSize:'12px', fontWeight:700, color: isSlotPast(hourStr) ? 'var(--ink-300)' : 'var(--ink-400)', cursor: isSlotPast(hourStr) ? 'not-allowed' : 'pointer' }">
+              :style="{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', height:'48px', background: isSlotPast(hourStr) ? 'var(--ink-50)' : 'var(--surface)', border:'1.5px dashed var(--ink-200)', borderRadius:'12px', fontSize:'12px', fontWeight:700, color: isSlotPast(hourStr) ? 'var(--ink-300)' : 'var(--ink-400)', cursor: isSlotPast(hourStr) ? 'not-allowed' : 'pointer' }">
               <template v-if="isSlotPast(hourStr)">Mesai Saati Geçti</template>
               <template v-else><IPlus :size="14" /> Randevu Planla</template>
             </button>
@@ -125,7 +134,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, shallowRef, computed, onMounted, onUnmounted } from 'vue'
 import { useRequireDoctor } from '@/composables/useDoctor'
 import { getDashboardAppointments, updateAppointmentStatus, insertNotificationAction } from '@/actions/doctorActions'
 import { TODAY, TR_DAYS_SHORT, TR_DAYS_LONG, TR_MONTHS_LONG, fmtDateLong, dateKey, addDays } from '@/data'
@@ -133,6 +142,7 @@ import { IBell, IPlus, IList, IGrid, ICal, IChevR } from '@/components/ui/icons'
 import AvatarComp from '@/components/ui/AvatarComp.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import StatsGrid from '@/components/appointments/StatsGrid.vue'
+import DashboardOverview from '@/components/appointments/DashboardOverview.vue'
 import AppointmentDrawer from '@/components/appointments/AppointmentDrawer.vue'
 import AddAppointmentModal from '@/components/appointments/AddAppointmentModal.vue'
 import CustomAlert from '@/components/ui/CustomAlert.vue'
@@ -147,7 +157,7 @@ interface Apt {
 
 const { doctor, loading } = useRequireDoctor()
 
-const apts        = ref<Apt[]>([])
+const apts        = shallowRef<Apt[]>([])
 const fetching    = ref(true)
 const selectedDay = ref<Date>(TODAY)
 const view        = ref<'list' | 'cal'>('list')
@@ -236,7 +246,7 @@ async function handleReport(a: Apt) {
   if (a.patient.id && doctor.value) {
     const docName = `Dr. ${doctor.value.name} ${doctor.value.surname || ''}`
     await insertNotificationAction({
-      patient_id: a.patient.id, unread: true, title: 'Hesabınız Hakkında Uyarı ⚠️',
+      patient_id: a.patient.id, unread: true, title: 'Hesabınız Hakkında Uyarı',
       body: `${docName}, randevunuza katılımınız veya davranışınızla ilgili bir şikayet bildiriminde bulundu. Lütfen klinik kurallarına uyunuz.`,
       type: 'block', time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), created_at: new Date().toISOString()
     })
@@ -259,7 +269,7 @@ async function checkAndAutoComplete(rows: any[]) {
         if (patientId && doctor.value) {
           const docName = `Dr. ${doctor.value.name} ${doctor.value.surname || ''}`
           insertNotificationAction({
-            patient_id: patientId, unread: true, title: 'Muayeneniz Tamamlandı! ⭐',
+            patient_id: patientId, unread: true, title: 'Muayeneniz Tamamlandı!',
             body: `${docName} ile olan randevunuz tamamlandı. Doktorunuzu değerlendirmek ister misiniz?`,
             type: 'rating', time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), created_at: new Date().toISOString()
           })
@@ -271,19 +281,41 @@ async function checkAndAutoComplete(rows: any[]) {
 }
 
 let intervalId: ReturnType<typeof setInterval> | null = null
+let requestInFlight = false
+let disposed = false
 
 async function fetchData() {
-  if (!doctor.value) return
-  const { data } = await getDashboardAppointments(doctor.value.id, doctor.value.doctors_id)
-  const processed = await checkAndAutoComplete(data ?? [])
-  apts.value = processed.map(mapApt)
-  fetching.value = false
+  if (!doctor.value || requestInFlight) return
+  requestInFlight = true
+  try {
+    const { data } = await getDashboardAppointments(doctor.value.id, doctor.value.doctors_id)
+    const processed = await checkAndAutoComplete(data ?? [])
+    if (disposed) return
+    const next = processed.map(mapApt)
+    if (JSON.stringify(next) !== JSON.stringify(apts.value)) apts.value = next
+  } catch (error) {
+    console.warn('Dashboard appointments could not be refreshed.', error)
+  } finally {
+    requestInFlight = false
+    if (!disposed) fetching.value = false
+  }
 }
 
-onMounted(async () => {
-  await fetchData()
-  intervalId = setInterval(fetchData, 5000)
+function refreshWhenVisible() {
+  if (!document.hidden) void fetchData()
+}
+
+onMounted(() => {
+  void fetchData()
+  intervalId = setInterval(() => {
+    if (!document.hidden) void fetchData()
+  }, 20000)
+  document.addEventListener('visibilitychange', refreshWhenVisible)
 })
 
-onUnmounted(() => { if (intervalId) clearInterval(intervalId) })
+onUnmounted(() => {
+  disposed = true
+  if (intervalId) clearInterval(intervalId)
+  document.removeEventListener('visibilitychange', refreshWhenVisible)
+})
 </script>

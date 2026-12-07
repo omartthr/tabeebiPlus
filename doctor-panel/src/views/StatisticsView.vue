@@ -7,12 +7,12 @@
       </div>
     </div>
 
-    <div v-if="fetching" class="panel fade-up" style="padding:60px;text-align:center;color:var(--ink-400)">Veriler yükleniyor...</div>
+    <div v-if="fetching" glass class="panel fade-up" style="padding:60px;text-align:center;color:var(--ink-400)">Veriler yükleniyor...</div>
 
     <div v-else style="display:flex;flex-direction:column;gap:24px">
       <!-- Stat Cards Row -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px">
-        <div v-for="card in statCards" :key="card.label" style="background:white;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.04);border:1px solid var(--ink-100)">
+      <div class="stats-grid">
+        <div v-for="card in statCards" :key="card.label" glass class="stat-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
             <span style="font-size:13px;font-weight:700;color:var(--ink-500)">{{ card.label }}</span>
             <div style="width:36px;height:36px;border-radius:10px;background:var(--teal-50);color:var(--teal-700);display:flex;align-items:center;justify-content:center">
@@ -25,9 +25,9 @@
       </div>
 
       <!-- Charts Area -->
-      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px">
+      <div class="statistics-chart-grid">
         <!-- Monthly Trend Chart -->
-        <div class="panel" style="padding:24px">
+        <div glass class="panel" style="padding:24px">
           <h3 style="font-size:16px;font-weight:700;color:var(--ink-900);margin-bottom:20px;display:flex;align-items:center;gap:8px">
             <IGraph :size="18" color="var(--teal-700)" /> Aylık Muayene Trendi
           </h3>
@@ -44,8 +44,8 @@
         </div>
 
         <!-- Top Reasons -->
-        <div class="panel" style="padding:24px">
-          <h3 style="font-size:16px;font-weight:700;color:var(--ink-900);margin-bottom:20px">🩺 Sık Görülen Şikayet & Muayene Sebepleri</h3>
+        <div glass class="panel" style="padding:24px">
+          <h3 style="font-size:16px;font-weight:700;color:var(--ink-900);margin-bottom:20px;display:flex;align-items:center;gap:8px"><ISteth :size="18" color="var(--teal-700)" /> Sık Görülen Şikayet & Muayene Sebepleri</h3>
           <div v-if="stats.reasons.length === 0" style="height:260px;display:flex;align-items:center;justify-content:center;color:var(--ink-400);font-weight:500">
             Şikayet analizi için yeterli veri bulunmuyor.
           </div>
@@ -70,7 +70,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRequireDoctor } from '@/composables/useDoctor'
 import { getDoctorStatisticsAction } from '@/actions/doctorActions'
-import { IGraph, ICheck, IClock, IX, ICash } from '@/components/ui/icons'
+import { IGraph, ICheck, IClock, IX, ICash, ISteth } from '@/components/ui/icons'
 
 const { doctor, loading } = useRequireDoctor()
 const apts    = ref<any[]>([])

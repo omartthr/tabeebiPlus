@@ -9,13 +9,13 @@
 
     <!-- Tabs -->
     <div style="display:flex;gap:12px;margin-bottom:24px;border-bottom:1px solid var(--ink-100);padding-bottom:12px">
-      <button @click="activeTab='appointments'" :style="{ padding:'10px 20px', borderRadius:'10px', border:'none', fontSize:'14px', fontWeight:700, cursor:'pointer', background: activeTab==='appointments'?'var(--teal-700)':'transparent', color: activeTab==='appointments'?'white':'var(--ink-500)', transition:'all 0.2s' }">📅 Haftalık Plan</button>
-      <button @click="activeTab='settings'" :style="{ padding:'10px 20px', borderRadius:'10px', border:'none', fontSize:'14px', fontWeight:700, cursor:'pointer', background: activeTab==='settings'?'var(--teal-700)':'transparent', color: activeTab==='settings'?'white':'var(--ink-500)', transition:'all 0.2s' }">⚙️ Çalışma Saatlerini Düzenle</button>
+      <button @click="activeTab='appointments'" :style="{ display:'inline-flex', alignItems:'center', gap:'8px', padding:'10px 20px', borderRadius:'10px', border:'none', fontSize:'14px', fontWeight:700, cursor:'pointer', background: activeTab==='appointments'?'var(--teal-700)':'transparent', color: activeTab==='appointments'?'#103544':'var(--ink-500)' }"><ICal :size="16" /> Haftalık Plan</button>
+      <button @click="activeTab='settings'" :style="{ display:'inline-flex', alignItems:'center', gap:'8px', padding:'10px 20px', borderRadius:'10px', border:'none', fontSize:'14px', fontWeight:700, cursor:'pointer', background: activeTab==='settings'?'var(--teal-700)':'transparent', color: activeTab==='settings'?'#103544':'var(--ink-500)' }"><ISet :size="16" /> Çalışma Saatlerini Düzenle</button>
     </div>
 
     <!-- Weekly Planner -->
-    <div v-if="activeTab === 'appointments'" class="panel fade-up" style="padding:24px">
-      <h2 style="font-size:18px;color:#1a1a1a;margin-bottom:20px">Önümüzdeki 7 Günlük Plan</h2>
+    <div v-if="activeTab === 'appointments'" glass class="panel fade-up" style="padding:24px">
+      <h2 style="font-size:18px;color:var(--ink-900);margin-bottom:20px">Önümüzdeki 7 Günlük Plan</h2>
       <div v-if="fetchingApts" style="padding:40px;text-align:center;color:var(--ink-400)">Yükleniyor...</div>
       <div v-else style="display:flex;flex-direction:column;gap:16px">
         <div v-for="day in weekDays" :key="day.key" style="display:flex;gap:16px;border-bottom:1px solid var(--ink-50);padding-bottom:16px">
@@ -28,11 +28,11 @@
             <div v-if="day.apts.length === 0" style="font-size:13px;color:var(--ink-400);display:flex;align-items:center;font-weight:500">Bu gün için planlanmış randevu bulunmuyor.</div>
             <div v-else v-for="a in day.apts" :key="a.id" style="padding:12px 16px;border-radius:12px;border:1.5px solid var(--ink-100);background:white;display:flex;flex-direction:column;gap:6px;min-width:200px;max-width:280px">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                <span style="font-size:13px;font-weight:800;color:var(--ink-900)">⏰ {{ a.time }}</span>
+                <span style="font-size:13px;font-weight:800;color:var(--ink-900);display:inline-flex;align-items:center;gap:5px"><IClock :size="14" /> {{ a.time }}</span>
                 <StatusBadge :status="a.status" />
               </div>
               <div style="font-size:14px;font-weight:700;color:var(--teal-700)">{{ a.patients?.name ?? a.patient_name ?? 'Bilinmeyen' }}</div>
-              <div style="font-size:12px;color:var(--ink-500);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🩺 {{ a.reason ?? '-' }}</div>
+              <div style="font-size:12px;color:var(--ink-500);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px"><ISteth :size="13" /> {{ a.reason ?? '-' }}</div>
             </div>
           </div>
         </div>
@@ -40,14 +40,14 @@
     </div>
 
     <!-- Working Hours Settings -->
-    <div v-else class="panel fade-up" style="padding:24px">
+    <div v-else glass class="panel fade-up" style="padding:24px">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
         <div style="width:40px;height:40px;border-radius:10px;background:var(--teal-50);color:var(--teal-700);display:flex;align-items:center;justify-content:center">
           <IClock :size="20" />
         </div>
         <div>
-          <h2 style="font-size:18px;color:#1a1a1a;margin:0">Çalışma Saat Dilimleri</h2>
-          <p style="color:#666;font-size:13px;margin:2px 0 0 0">Her gün için aktif randevu saat aralıklarını seçin.</p>
+          <h2 style="font-size:18px;color:var(--ink-900);margin:0">Çalışma Saat Dilimleri</h2>
+          <p style="color:var(--ink-500);font-size:13px;margin:2px 0 0 0">Her gün için aktif randevu saat aralıklarını seçin.</p>
         </div>
       </div>
 
@@ -55,7 +55,7 @@
         <!-- Days menu -->
         <div style="width:220px;display:flex;flex-direction:column;gap:8px;flex-shrink:0">
           <button v-for="day in DAYS_OF_WEEK" :key="day.id" @click="selectedDay = day.id"
-            :style="{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 18px', borderRadius:'12px', border:'none', background: selectedDay===day.id?'var(--teal-700)':'var(--ink-50)', color: selectedDay===day.id?'white':'var(--ink-700)', fontWeight:700, fontSize:'14px', cursor:'pointer', transition:'all 0.2s' }">
+            :style="{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'14px 18px', borderRadius:'12px', border:'none', background: selectedDay===day.id?'var(--teal-700)':'var(--ink-50)', color: selectedDay===day.id?'#103544':'var(--ink-700)', fontWeight:700, fontSize:'14px', cursor:'pointer' }">
             {{ day.label }}
             <div :style="{ width:'8px', height:'8px', borderRadius:'50%', background: schedule[day.id]?.isOpen ? (selectedDay===day.id?'white':'var(--teal-500)') : 'var(--ink-200)' }" />
           </button>
@@ -78,9 +78,9 @@
 
           <div v-if="schedule[selectedDay]?.isOpen" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <button v-for="slot in TIME_SLOTS" :key="slot" @click="toggleSlot(selectedDay, slot)"
-              :style="{ padding:'16px', borderRadius:'12px', border: `1.5px solid ${schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-200)'}`, background: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-50)':'white', color: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-400)', fontWeight:700, fontSize:'14px', display:'flex', alignItems:'center', justifyContent:'space-between', cursor:'pointer', transition:'all 0.15s' }">
+              :style="{ padding:'16px', borderRadius:'12px', border: `1.5px solid ${schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-200)'}`, background: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-50)':'var(--surface)', color: schedule[selectedDay]?.slots.includes(slot)?'var(--teal-700)':'var(--ink-400)', fontWeight:700, fontSize:'14px', display:'flex', alignItems:'center', justifyContent:'space-between', cursor:'pointer', transition:'all 0.15s' }">
               {{ slot }}
-              <div v-if="schedule[selectedDay]?.slots.includes(slot)" style="width:20px;height:20px;border-radius:50%;background:var(--teal-700);color:white;display:flex;align-items:center;justify-content:center"><ICheck :size="12" :stroke="3" /></div>
+              <div v-if="schedule[selectedDay]?.slots.includes(slot)" style="width:20px;height:20px;border-radius:50%;background:var(--teal-700);color:#103544;display:flex;align-items:center;justify-content:center"><ICheck :size="12" :stroke="3" /></div>
               <div v-else style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink-200)" />
             </button>
           </div>
@@ -105,7 +105,7 @@ import { ref, computed, watch } from 'vue'
 import { useRequireDoctor } from '@/composables/useDoctor'
 import { getDoctorScheduleAction, getDashboardAppointments, updateDoctorScheduleAction } from '@/actions/doctorActions'
 import { TODAY, TR_DAYS_LONG, TR_DAYS_SHORT, TR_MONTHS_LONG, dateKey, addDays } from '@/data'
-import { IClock, ICheck, ICal } from '@/components/ui/icons'
+import { IClock, ICheck, ICal, ISet, ISteth } from '@/components/ui/icons'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 
 const DAYS_OF_WEEK = [

@@ -13,7 +13,7 @@
       </div>
     </div>
 
-    <div class="panel fade-up" style="padding:0">
+    <div glass class="panel fade-up" style="padding:0">
       <div class="results-list">
         <div style="display:grid;grid-template-columns:1.2fr 1.5fr 1fr 1.2fr;padding:16px 24px;border-bottom:1px solid var(--ink-100);font-size:13px;font-weight:700;color:var(--ink-500);letter-spacing:0.5px">
           <div>HASTA</div><div>MUAYENE TÜRÜ</div><div>DURUM</div><div style="text-align:right">İŞLEM</div>
