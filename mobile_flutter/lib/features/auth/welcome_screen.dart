@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../shared/widgets/liquid_glass_surface.dart';
-
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../shared/widgets/app_logo.dart';
+import '../../shared/widgets/dock_glass_surface.dart';
 
 const _welcomeHeroImage = AssetImage('assets/images/welcome_hero.png');
 
@@ -51,7 +50,7 @@ class WelcomeScreen extends StatelessWidget {
                   colors: [
                     AppColors.teal900.withValues(alpha: 0.10),
                     AppColors.teal900.withValues(alpha: 0.22),
-                    AppColors.teal900.withValues(alpha: 0.96),
+                    AppColors.teal900.withValues(alpha: 0.28),
                   ],
                   stops: const [0, 0.48, 1],
                 ),
@@ -89,7 +88,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-class _LanguagePill extends StatelessWidget {
+class _LanguagePill extends StatefulWidget {
   const _LanguagePill({
     required this.currentLanguage,
     required this.onLanguageChanged,
@@ -99,88 +98,150 @@ class _LanguagePill extends StatelessWidget {
   final ValueChanged<String> onLanguageChanged;
 
   @override
+  State<_LanguagePill> createState() => _LanguagePillState();
+}
+
+class _LanguagePillState extends State<_LanguagePill> {
+  bool _pressed = false;
+  bool _menuOpen = false;
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => _showLanguagePicker(context),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-        ),
-        child: Row(
-          children: [
-            Text(
-              currentLanguage.toUpperCase(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
+        child: DockGlassSurface(
+          radius: 20,
+          active: _pressed || _menuOpen,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Text(
+                widget.currentLanguage.toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            const SizedBox(width: 6),
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: Colors.white,
-              size: 16,
-            ),
-          ],
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  void _showLanguagePicker(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Future<void> _showLanguagePicker(BuildContext context) async {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final anchor = box.localToGlobal(Offset.zero) & box.size;
+    final screen = MediaQuery.sizeOf(context);
+    final menuWidth = (screen.width - 32).clamp(0.0, 300.0);
+    final right = (screen.width - anchor.right).clamp(16.0, screen.width);
+    final top = anchor.bottom + 8;
+
+    setState(() => _menuOpen = true);
+    await Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierDismissible: true,
+        barrierLabel: 'Close language picker',
+        barrierColor: const Color(0x33000000),
+        transitionDuration: const Duration(milliseconds: 360),
+        reverseTransitionDuration: const Duration(milliseconds: 180),
+        pageBuilder: (routeContext, animation, secondaryAnimation) => Stack(
           children: [
-            const Text(
-              'Select language',
-              style: TextStyle(
-                color: AppColors.ink900,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 16),
-            for (final lang in [
-              ('English', 'en', false),
-              ('Türkçe', 'tr', false),
-              ('العربية', 'ar', true),
-              ('کوردی', 'ku', true),
-            ])
-              ListTile(
-                title: Text(lang.$1),
-                trailing: Text(
-                  lang.$2.toUpperCase(),
-                  style: const TextStyle(
-                    color: AppColors.teal700,
-                    fontWeight: FontWeight.w900,
+            Positioned(
+              top: top,
+              right: right,
+              width: menuWidth,
+              child: AnimatedBuilder(
+                animation: animation,
+                builder: (context, child) {
+                  final growth = Curves.easeOutBack.transform(animation.value);
+                  return Transform.scale(
+                    alignment: Alignment.topRight,
+                    scale: 0.42 + 0.58 * growth,
+                    child: Opacity(
+                      opacity: (animation.value * 2).clamp(0.0, 1.0),
+                      child: child,
+                    ),
+                  );
+                },
+                child: DockGlassSurface(
+                  radius: 24,
+                  magnify: false,
+                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(12, 4, 12, 10),
+                          child: Text(
+                            'Select language',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        for (final lang in [
+                          ('English', 'en', false),
+                          ('Türkçe', 'tr', false),
+                          ('العربية', 'ar', true),
+                          ('کوردی', 'ku', true),
+                        ])
+                          ListTile(
+                            dense: true,
+                            title: Text(
+                              lang.$1,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            trailing: Text(
+                              lang.$2.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            subtitle: lang.$3
+                                ? const Text(
+                                    'RTL — right-to-left layout',
+                                    style: TextStyle(color: Color(0xCCFFFFFF)),
+                                  )
+                                : null,
+                            onTap: () {
+                              Navigator.pop(routeContext);
+                              widget.onLanguageChanged(lang.$2);
+                            },
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-                subtitle: lang.$3
-                    ? const Text('RTL — right-to-left layout')
-                    : null,
-                onTap: () {
-                  onLanguageChanged(lang.$2);
-                  Navigator.pop(ctx);
-                },
               ),
-            const SizedBox(height: 8),
+            ),
           ],
         ),
       ),
     );
+    if (mounted) setState(() => _menuOpen = false);
   }
 }
 
@@ -192,9 +253,8 @@ class _WelcomeCopyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return DockGlassSurface(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 16),
-      decoration: AppCardStyle.decoration(radius: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -202,7 +262,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
           Text(
             AppLocalizations.t('welcome_title'),
             style: const TextStyle(
-              color: AppColors.ink900,
+              color: Colors.white,
               fontSize: 28,
               height: 1.08,
               fontWeight: FontWeight.w900,
@@ -212,40 +272,73 @@ class _WelcomeCopyPanel extends StatelessWidget {
           Text(
             AppLocalizations.t('welcome_subtitle'),
             style: const TextStyle(
-              color: AppColors.ink500,
+              color: Color(0xE6FFFFFF),
               fontSize: 13.5,
               height: 1.42,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 18),
-          FilledButton(
-            onPressed: onRegister,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              backgroundColor: AppColors.amber500,
-              shape: RoundedRectangleBorder(
+          _PressFeedback(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(999),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFF5BD57),
+                    AppColors.amber500,
+                    Color(0xFFD9952B),
+                  ],
+                ),
+                border: Border.all(color: const Color(0x99FFFFFF)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x44A46A13),
+                    blurRadius: 14,
+                    offset: Offset(0, 5),
+                  ),
+                ],
               ),
-            ),
-            child: Text(
-              AppLocalizations.t('btn_start'),
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: AppColors.teal900,
+              child: FilledButton(
+                onPressed: onRegister,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.t('btn_start'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.teal900,
+                  ),
+                ),
               ),
             ),
           ),
           const SizedBox(height: 10),
           Center(
-            child: TextButton(
-              onPressed: onLogin,
-              child: Text(
-                AppLocalizations.t('btn_login'),
-                style: const TextStyle(
-                  color: AppColors.teal800,
-                  fontWeight: FontWeight.w800,
+            child: _PressFeedback(
+              child: TextButton(
+                onPressed: onLogin,
+                style: TextButton.styleFrom(
+                  backgroundColor: const Color(0x12FFFFFF),
+                  overlayColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  shape: const StadiumBorder(),
+                ),
+                child: Text(
+                  AppLocalizations.t('btn_login'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -255,7 +348,7 @@ class _WelcomeCopyPanel extends StatelessWidget {
               AppLocalizations.t('terms_agree'),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: AppColors.ink500,
+                color: Color(0xCCFFFFFF),
                 fontSize: 10.5,
                 height: 1.25,
                 fontWeight: FontWeight.w500,
@@ -263,6 +356,34 @@ class _WelcomeCopyPanel extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PressFeedback extends StatefulWidget {
+  const _PressFeedback({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PressFeedback> createState() => _PressFeedbackState();
+}
+
+class _PressFeedbackState extends State<_PressFeedback> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerUp: (_) => setState(() => _pressed = false),
+      onPointerCancel: (_) => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1,
+        duration: const Duration(milliseconds: 130),
+        curve: Curves.easeOutCubic,
+        child: widget.child,
       ),
     );
   }

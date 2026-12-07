@@ -25,6 +25,7 @@ flutter:
 
   shaders:
     - shaders/liquid_glass.frag
+    - shaders/welcome_glass.frag
 
   assets:
     - assets/splash_animation.mp4

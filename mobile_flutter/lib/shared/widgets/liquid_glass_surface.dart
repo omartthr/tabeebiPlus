@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 /// Shared by card widgets and existing containers so padding, size and gestures
@@ -25,33 +27,72 @@ class AppCardStyle {
   ];
 }
 
-/// A quiet, neutral surface without per-card backdrop capture or edge shaders.
+/// A neutral card, with optional bounded backdrop blur over artwork.
 class LiquidGlassSurface extends StatelessWidget {
   const LiquidGlassSurface({
     super.key,
     required this.child,
     this.radius = 26,
     this.padding = EdgeInsets.zero,
+    this.translucent = false,
   });
 
   final Widget child;
   final double radius;
   final EdgeInsetsGeometry padding;
 
+  /// For static surfaces over artwork, where the backdrop should show through.
+  final bool translucent;
+
+  static final _frost = ImageFilter.blur(sigmaX: 6, sigmaY: 6);
+
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(radius);
+    final content = Material(
+      type: MaterialType.transparency,
+      shape: RoundedRectangleBorder(
+        borderRadius: borderRadius,
+        side: BorderSide(
+          color: translucent ? const Color(0x55FFFFFF) : Colors.white,
+          width: 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: padding, child: child),
+    );
+    if (translucent) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          boxShadow: AppCardStyle.shadows,
+        ),
+        child: ClipRRect(
+          borderRadius: borderRadius,
+          child: BackdropFilter(
+            filter: _frost,
+            child: DecoratedBox(
+              decoration:
+                  AppCardStyle.decoration(
+                    radius: radius,
+                    elevated: false,
+                  ).copyWith(
+                    border: Border.all(color: const Color(0x55FFFFFF)),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x1FFFFFFF), Color(0x0AFFFFFF)],
+                    ),
+                  ),
+              child: content,
+            ),
+          ),
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: AppCardStyle.decoration(radius: radius),
-      child: Material(
-        type: MaterialType.transparency,
-        shape: RoundedRectangleBorder(
-          borderRadius: borderRadius,
-          side: const BorderSide(color: Colors.white, width: 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(padding: padding, child: child),
-      ),
+      child: content,
     );
   }
 }
