@@ -14,8 +14,10 @@
         <Sidebar />
         <main class="main" id="page-main">
           <router-view v-slot="{ Component, route: currentRoute }">
-            <Transition name="panel-page">
-              <component :is="Component" :key="currentRoute.path" />
+            <Transition name="panel-page" mode="out-in">
+              <KeepAlive :max="6">
+                <component :is="Component" :key="currentRoute.path" />
+              </KeepAlive>
             </Transition>
           </router-view>
         </main>

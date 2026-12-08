@@ -16,7 +16,17 @@
 
     <div class="sb-section-label">Çalışma alanı</div>
     <nav class="sb-nav">
-      <RouterLink v-for="item in NAV" :key="item.href" :to="item.href" :title="item.label" :aria-label="item.label" :class="['sb-item', { active: isActive(item.href) }]" @click="closeAfterNavigation">
+      <RouterLink
+        v-for="item in NAV"
+        :key="item.href"
+        :to="item.href"
+        :title="item.label"
+        :aria-label="item.label"
+        :class="['sb-item', { active: isActive(item.href) }]"
+        @mouseenter="warmRoute(item.href)"
+        @focus="warmRoute(item.href)"
+        @click="closeAfterNavigation"
+      >
           <component :is="item.icon" :size="18" color="currentColor" />
           <span class="sb-label">{{ item.label }}</span>
           <span v-if="item.badgeKey === 'pending' && pendingBadge" class="badge-count">{{ pendingBadge }}</span>
@@ -41,7 +51,25 @@ import { useRoute } from 'vue-router'
 import { IDash, ICal, IUsers, IDoc, IGraph, ISet } from '@/components/ui/icons'
 import AvatarComp from '@/components/ui/AvatarComp.vue'
 import { getDoctorSession, type DoctorSession } from '@/composables/useDoctor'
-import { getPendingCountAction } from '@/actions/doctorActions'
+import { getPendingCountAction, prefetchPanelRoute } from '@/actions/doctorActions'
+
+const ROUTE_CHUNKS: Record<string, () => Promise<unknown>> = {
+  '/dashboard':  () => import('@/views/DashboardView.vue'),
+  '/schedule':   () => import('@/views/ScheduleView.vue'),
+  '/patients':   () => import('@/views/PatientsView.vue'),
+  '/results':    () => import('@/views/ResultsView.vue'),
+  '/statistics': () => import('@/views/StatisticsView.vue'),
+  '/profile':    () => import('@/views/ProfileView.vue'),
+}
+
+const warmedChunks = new Set<string>()
+function warmRoute(href: string) {
+  if (!warmedChunks.has(href)) {
+    warmedChunks.add(href)
+    void ROUTE_CHUNKS[href]?.()
+  }
+  prefetchPanelRoute(href)
+}
 
 const NAV = [
   { href: '/dashboard', icon: IDash,  label: 'Gösterge Paneli', badgeKey: 'pending' },
@@ -101,6 +129,20 @@ onMounted(() => {
       getPendingCountAction(doc.id, doc.doctors_id).then(({ count }) => {
         if (count > 0) pendingBadge.value = count
       })
+      const preload = () => {
+        for (const href of Object.keys(ROUTE_CHUNKS)) {
+          if (href !== route.path && !warmedChunks.has(href)) {
+            warmedChunks.add(href)
+            void ROUTE_CHUNKS[href]()
+          }
+        }
+      }
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void }).requestIdleCallback
+      if (typeof ric === 'function') {
+        ric(preload, { timeout: 2000 })
+      } else {
+        setTimeout(preload, 1200)
+      }
     }
   }
 })

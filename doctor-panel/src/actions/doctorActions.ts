@@ -7,15 +7,46 @@ function getToken() {
 
 export function setAuthToken(token: string) {
   localStorage.setItem('tabeebi_doctor_token', token)
+  clearApiCache()
 }
 
 export function clearAuthToken() {
   localStorage.removeItem('tabeebi_doctor_token')
+  clearApiCache()
+}
+
+// Kısa süreli bellek içi GET önbelleği + eşzamanlı istek birleştirme
+const GET_CACHE_TTL = 45_000
+const AUTH_CHECK_TTL = 90_000
+const NO_CACHE_PREFIXES = ['/doctor-panel/appointments/collision', '/doctor-panel/patients/lookup']
+const getCache = new Map<string, { res: { data: any; error: any; status: number }; ts: number }>()
+const inflight = new Map<string, Promise<{ data: any; error: any; status: number }>>()
+
+export function clearApiCache() {
+  getCache.clear()
+  inflight.clear()
 }
 
 // Ortak Fetch sarmalayıcısı
 async function fetchAPI(endpoint: string, options: RequestInit = {}) {
+  const method = (options.method || 'GET').toUpperCase()
+  const isGet = method === 'GET'
+  const shouldCache = isGet && !NO_CACHE_PREFIXES.some(p => endpoint.startsWith(p))
   const token = getToken()
+  const cacheKey = `${token}:${endpoint}`
+
+  if (!isGet) {
+    getCache.clear()
+  } else if (shouldCache) {
+    const ttl = endpoint.startsWith('/doctor-panel/auth/check') ? AUTH_CHECK_TTL : GET_CACHE_TTL
+    const cached = getCache.get(cacheKey)
+    if (cached && Date.now() - cached.ts < ttl) {
+      return cached.res
+    }
+    const existing = inflight.get(cacheKey)
+    if (existing) return existing
+  }
+
   const headers = {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
@@ -23,16 +54,53 @@ async function fetchAPI(endpoint: string, options: RequestInit = {}) {
     ...options.headers,
   }
 
-  try {
-    const res = await fetch(`${API_URL}${endpoint}`, { ...options, headers })
-    const data = await res.json().catch(() => null)
-    
-    if (!res.ok) {
-      return { data: null, error: data?.error || data?.message || `HTTP ${res.status}`, status: res.status }
+  const reqPromise = (async () => {
+    try {
+      const res = await fetch(`${API_URL}${endpoint}`, { ...options, headers })
+      const data = await res.json().catch(() => null)
+
+      if (!res.ok) {
+        return { data: null, error: data?.error || data?.message || `HTTP ${res.status}`, status: res.status }
+      }
+      const okRes = { data, error: null, status: res.status }
+      if (shouldCache) {
+        getCache.set(cacheKey, { res: okRes, ts: Date.now() })
+      }
+      return okRes
+    } catch (err: any) {
+      return { data: null, error: err.message, status: 0 }
+    } finally {
+      if (shouldCache) inflight.delete(cacheKey)
     }
-    return { data, error: null, status: res.status }
-  } catch (err: any) {
-    return { data: null, error: err.message, status: 0 }
+  })()
+
+  if (shouldCache) inflight.set(cacheKey, reqPromise)
+  return reqPromise
+}
+
+export function prefetchPanelRoute(href: string) {
+  if (!getToken()) return
+  switch (href) {
+    case '/dashboard':
+      void fetchAPI('/doctor-panel/dashboard')
+      break
+    case '/schedule':
+      void fetchAPI('/doctor-panel/schedule')
+      void fetchAPI('/doctor-panel/dashboard')
+      break
+    case '/patients':
+      void fetchAPI('/doctor-panel/patients')
+      break
+    case '/results':
+      void fetchAPI('/doctor-panel/pending-results')
+      break
+    case '/statistics':
+      void fetchAPI('/doctor-panel/statistics')
+      break
+    case '/profile':
+      void fetchAPI('/doctor-panel/profile')
+      void fetchAPI('/doctor-panel/schedule')
+      break
   }
 }
 

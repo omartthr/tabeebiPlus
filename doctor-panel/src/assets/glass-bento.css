@@ -51,9 +51,11 @@ liquid-glass.app .main {
   scrollbar-color: rgba(255,255,255,.42) transparent;
 }
 
-.panel-page-enter-active { transition: opacity .2s ease-out; }
-.panel-page-enter-from { opacity: .65; }
-liquid-glass.app .fade-up { animation: glassFadeIn .26s ease both; }
+.panel-page-enter-active { transition: opacity .15s ease-out; }
+.panel-page-leave-active { transition: opacity .08s ease-in; }
+.panel-page-enter-from,
+.panel-page-leave-to { opacity: 0; }
+liquid-glass.app .fade-up { animation: glassFadeIn .18s ease both; }
 @keyframes glassFadeIn { from { opacity: 0; } to { opacity: 1; } }
 liquid-glass.app .sb-item,
 liquid-glass.app button { transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease; }

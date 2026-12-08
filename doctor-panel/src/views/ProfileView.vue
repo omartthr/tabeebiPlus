@@ -168,7 +168,7 @@
 import { ref, shallowRef, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRequireDoctor, clearDoctorSession, setDoctorSession } from '@/composables/useDoctor'
-import { getDoctorScheduleAction, getDoctorRegistrationAction, getDoctorInfoAction, updateDoctorProfileAction } from '@/actions/doctorActions'
+import { getDoctorScheduleAction, getDoctorRegistrationAction, updateDoctorProfileAction } from '@/actions/doctorActions'
 import { IClock, ICheck, IPin } from '@/components/ui/icons'
 
 const DAYS = [
@@ -248,12 +248,9 @@ watch(doctor, async (doc) => {
   if (profRes.data?.location_address) locAddr.value = profRes.data.location_address
   if (profRes.data?.location_lat) locLat.value = profRes.data.location_lat
   if (profRes.data?.location_lng) locLng.value = profRes.data.location_lng
-  if (profRes.data?.doctors_id) {
-    const { data: docData } = await getDoctorInfoAction(profRes.data.doctors_id)
-    if (!cancelled && docData) {
-      rating.value = Number(docData.rating) || 0
-      reviewsCount.value = docData.reviews || 0
-    }
+  if (profRes.data) {
+    rating.value = Number(profRes.data.rating) || 0
+    reviewsCount.value = profRes.data.reviews || 0
   }
   profileLoaded.value = true
   return () => { cancelled = true }

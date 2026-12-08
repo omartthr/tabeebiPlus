@@ -44,8 +44,14 @@ export function setDoctorSession(s: DoctorSession) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(s))
 }
 
+let lastVerifiedPhone = ''
+let lastVerifiedAt = 0
+const SESSION_VERIFY_TTL = 60_000
+
 export function clearDoctorSession() {
   localStorage.removeItem(SESSION_KEY)
+  lastVerifiedPhone = ''
+  lastVerifiedAt = 0
   clearAuthToken()
 }
 
@@ -64,6 +70,10 @@ export function useRequireDoctor() {
       return
     }
 
+    if (lastVerifiedPhone === session.phone && Date.now() - lastVerifiedAt < SESSION_VERIFY_TTL) {
+      return
+    }
+
     const doc = await getDoctorByPhone(session.phone)
     const error = doc ? null : 'Not found'
 
@@ -79,17 +89,20 @@ export function useRequireDoctor() {
       return
     }
 
+    lastVerifiedPhone = session.phone
+    lastVerifiedAt = Date.now()
+
     const fresh: DoctorSession = {
       id:               doc.id,
-      doctors_id:       doc.doctors_id ?? null,
+      doctors_id:       doc.doctors_id ?? session.doctors_id ?? null,
       phone:            session.phone,
       name:             doc.name,
       surname:          doc.surname,
       specialty:        doc.specialty,
-      clinic_name:      doc.clinic_name ?? null,
-      location_address: doc.location_address ?? null,
-      location_lat:     doc.location_lat ?? null,
-      location_lng:     doc.location_lng ?? null,
+      clinic_name:      doc.clinic_name ?? session.clinic_name ?? null,
+      location_address: doc.location_address ?? session.location_address ?? null,
+      location_lat:     doc.location_lat ?? session.location_lat ?? null,
+      location_lng:     doc.location_lng ?? session.location_lng ?? null,
       status:           doc.status,
     }
     setDoctorSession(fresh)
@@ -97,7 +110,10 @@ export function useRequireDoctor() {
     if (doc.status !== 'approved') {
       router.replace('/auth/pending')
     } else {
-      doctor.value  = fresh
+      // Yalnızca gerçekten değişen alan varsa reaktif referansı güncelle (çift fetch'i önler)
+      if (JSON.stringify(doctor.value) !== JSON.stringify(fresh)) {
+        doctor.value = fresh
+      }
       loading.value = false
     }
   })
