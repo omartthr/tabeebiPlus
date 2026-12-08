@@ -128,9 +128,9 @@ liquid-glass.app .panel-sub { color: rgba(255,255,255,.78); font-size: 12px; }
 liquid-glass.app .panel-head,
 liquid-glass.app .day-strip,
 liquid-glass.app .appt-row { border-color: rgba(255,255,255,.18); }
-liquid-glass.app .overview-grid { grid-template-columns: minmax(0,1.6fr) minmax(240px,.68fr); gap: 14px; }
+liquid-glass.app .overview-grid { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 14px; align-items: stretch; }
 liquid-glass.app .stats-grid { gap: 12px; margin-bottom: 14px; }
-liquid-glass.app .overview-side { gap: 14px; }
+liquid-glass.app .overview-side { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 14px; }
 liquid-glass.app .trend-panel { padding: 18px 20px; }
 liquid-glass.app .trend-chart { height: 170px; margin-top: 12px; }
 liquid-glass.app .completion-panel,

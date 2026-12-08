@@ -1,12 +1,37 @@
-/* Placement & collapsible hover sidebar: keep the existing glass material. */
+/* The rail stays narrow; its visible glass surface grows only while open. */
+
+liquid-glass.app .sidebar-slot {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 78px;
+  width: 78px;
+  height: 100%;
+}
+liquid-glass.app .sidebar-drawer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 78px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 30px;
+  transition: width .24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+liquid-glass.app .sidebar-drawer.is-expanded { width: 232px; }
 
 liquid-glass.app .sidebar {
-  width: 78px;
-  flex: 0 0 78px;
+  position: relative;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   padding: 18px 12px 14px;
   overflow: hidden;
-  transition: width .28s cubic-bezier(0.22, 1, 0.36, 1), flex-basis .28s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: width;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,.28);
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(5,33,43,.14) 54%, rgba(255,255,255,.045));
+  box-shadow: inset 0 1px rgba(255,255,255,.46), inset 0 0 0 1px rgba(255,255,255,.06), 0 18px 40px -22px rgba(0,0,0,.58);
+  backdrop-filter: blur(6px) saturate(1.18);
+  -webkit-backdrop-filter: blur(6px) saturate(1.18);
 }
 liquid-glass.app .sb-brand {
   justify-content: flex-start;
@@ -65,35 +90,25 @@ liquid-glass.app .sb-doctor {
 liquid-glass.app .sb-doctor > :first-child { flex-shrink: 0; }
 
 @media (min-width: 601px) {
-  liquid-glass.app .sidebar:hover,
-  liquid-glass.app .sidebar:focus-within {
-    width: 232px;
-    flex-basis: 232px;
-  }
-  liquid-glass.app .sidebar:hover .sb-brand-text,
-  liquid-glass.app .sidebar:focus-within .sb-brand-text,
-  liquid-glass.app .sidebar:hover .sb-doctor-text,
-  liquid-glass.app .sidebar:focus-within .sb-doctor-text {
+  liquid-glass.app .sidebar-drawer.is-expanded .sb-brand-text,
+  liquid-glass.app .sidebar-drawer.is-expanded .sb-doctor-text {
     opacity: 1;
     max-width: 150px;
     margin-left: 11px;
     transform: translateX(0);
   }
-  liquid-glass.app .sidebar:hover .sb-label,
-  liquid-glass.app .sidebar:focus-within .sb-label {
+  liquid-glass.app .sidebar-drawer.is-expanded .sb-label {
     opacity: 1;
     max-width: 150px;
     margin-left: 12px;
     transform: translateX(0);
   }
-  liquid-glass.app .sidebar:hover .sb-section-label,
-  liquid-glass.app .sidebar:focus-within .sb-section-label {
+  liquid-glass.app .sidebar-drawer.is-expanded .sb-section-label {
     opacity: 1;
     max-height: 22px;
     margin: 4px 0 8px;
   }
-  liquid-glass.app .sidebar:hover .sb-item .badge-count,
-  liquid-glass.app .sidebar:focus-within .sb-item .badge-count {
+  liquid-glass.app .sidebar-drawer.is-expanded .sb-item .badge-count {
     position: static;
     margin-left: auto;
     width: auto;
@@ -136,7 +151,7 @@ liquid-glass.app .sb-doctor > :first-child { flex-shrink: 0; }
 .doctor-dashboard > .overview-grid {
   grid-column: 1 / -1;
   grid-row: 3;
-  grid-template-columns: minmax(0, 1.6fr) minmax(420px, .68fr);
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   gap: 14px;
   margin: 0;
 }
@@ -157,7 +172,10 @@ liquid-glass.app .sb-doctor > :first-child { flex-shrink: 0; }
 }
 
 @media (max-width: 900px) {
-  liquid-glass.app .sidebar { width: 68px; flex-basis: 68px; padding: 14px 8px; }
+  liquid-glass.app .sidebar-slot { width: 68px; flex-basis: 68px; }
+  liquid-glass.app .sidebar-drawer { width: 68px; }
+  liquid-glass.app .sidebar-drawer.is-expanded { width: 232px; }
+  liquid-glass.app .sidebar { padding: 14px 8px; }
   liquid-glass.app .sb-item { padding: 11px 17px; }
 }
 
@@ -165,10 +183,23 @@ liquid-glass.app .sb-doctor > :first-child { flex-shrink: 0; }
   liquid-glass.app {
     background: #07343d url('/backdrops/welcome_hero.png') center top / cover no-repeat;
   }
-  liquid-glass.app .sidebar { width: 100%; flex-basis: auto; }
+  liquid-glass.app .sidebar-slot { display: contents; }
+  liquid-glass.app .sidebar-slot::after { display: none; }
+  liquid-glass.app .sidebar-drawer,
+  liquid-glass.app .sidebar-drawer.is-expanded { position: static; width: 100%; height: auto; overflow: visible; border-radius: 0; }
+  liquid-glass.app .sidebar { position: fixed; top: auto; left: 0; width: 100%; height: 68px; }
   liquid-glass.app .sb-item { justify-content: center; padding: 8px; }
   .doctor-dashboard { gap: 12px; }
   .doctor-dashboard > .doctor-hero { min-height: 220px; }
   .doctor-dashboard > .stats-grid { gap: 10px; }
   .doctor-dashboard > .overview-grid { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  liquid-glass.app .sidebar-drawer,
+  liquid-glass.app .sidebar,
+  liquid-glass.app .sb-brand-text,
+  liquid-glass.app .sb-doctor-text,
+  liquid-glass.app .sb-label,
+  liquid-glass.app .sb-section-label { transition-duration: .01ms; }
 }

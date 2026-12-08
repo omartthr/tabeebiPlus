@@ -1,5 +1,7 @@
 <template>
-  <aside v-if="visible" glass class="sidebar">
+  <div v-if="visible" class="sidebar-slot" :class="{ 'is-expanded': expanded }" @pointerenter="openSidebar" @pointerleave="closeSidebar" @focusin="openSidebar" @focusout="onFocusOut">
+    <div class="sidebar-drawer" :class="{ 'is-expanded': expanded }">
+  <aside class="sidebar">
     <div class="sb-brand">
       <div class="sb-logo">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -14,7 +16,7 @@
 
     <div class="sb-section-label">Çalışma alanı</div>
     <nav class="sb-nav">
-      <RouterLink v-for="item in NAV" :key="item.href" :to="item.href" :title="item.label" :aria-label="item.label" :class="['sb-item', { active: isActive(item.href) }]">
+      <RouterLink v-for="item in NAV" :key="item.href" :to="item.href" :title="item.label" :aria-label="item.label" :class="['sb-item', { active: isActive(item.href) }]" @click="closeAfterNavigation">
           <component :is="item.icon" :size="18" color="currentColor" />
           <span class="sb-label">{{ item.label }}</span>
           <span v-if="item.badgeKey === 'pending' && pendingBadge" class="badge-count">{{ pendingBadge }}</span>
@@ -29,6 +31,8 @@
       </div>
     </div>
   </aside>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -48,10 +52,34 @@ const NAV = [
   { href: '/profile',   icon: ISet,   label: 'Ayarlar' },
 ]
 
-const visible      = ref(false)
-const doctor       = ref<DoctorSession | null>(null)
-const pendingBadge = ref<number | null>(null)
 const route        = useRoute()
+const visible      = computed(() => route.path !== '/' && !route.path.startsWith('/auth'))
+const doctor       = ref<DoctorSession | null>(getDoctorSession())
+const pendingBadge = ref<number | null>(null)
+const expanded = ref(false)
+const waitForPointerExit = ref(false)
+
+function openSidebar() {
+  if (!waitForPointerExit.value) expanded.value = true
+}
+
+function closeSidebar() {
+  expanded.value = false
+  waitForPointerExit.value = false
+}
+
+function closeAfterNavigation() {
+  expanded.value = false
+  waitForPointerExit.value = true
+  ;(document.activeElement as HTMLElement | null)?.blur()
+}
+
+function onFocusOut(event: FocusEvent) {
+  const next = event.relatedTarget
+  if (!(next instanceof Node) || !(event.currentTarget as HTMLElement).contains(next)) {
+    expanded.value = false
+  }
+}
 
 function isActive(href: string) {
   if (href === '/dashboard') return route.path === href
@@ -66,10 +94,7 @@ const fullName  = computed(() => doctor.value ? `Dr. ${doctor.value.name} ${doct
 const specialty = computed(() => doctor.value?.specialty ?? '')
 
 onMounted(() => {
-  const path = window.location.pathname
-  const isPanel = !path.startsWith('/auth') && path !== '/'
-  visible.value = isPanel
-  if (isPanel) {
+  if (visible.value) {
     const doc = getDoctorSession()
     doctor.value = doc
     if (doc) {
