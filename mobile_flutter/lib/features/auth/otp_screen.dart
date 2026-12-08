@@ -163,6 +163,9 @@ class _OtpScreenState extends State<OtpScreen> {
       name: patient['name']?.toString().isNotEmpty == true
           ? patient['name'].toString()
           : widget.name ?? '',
+      firstName: patient['first_name']?.toString(),
+      lastName: patient['last_name']?.toString(),
+      age: int.tryParse(patient['age']?.toString() ?? ''),
       avatarHue: int.tryParse(patient['avatar_hue']?.toString() ?? ''),
       isRegistered:
           patient['is_registered'] == true ||

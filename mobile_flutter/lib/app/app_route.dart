@@ -1,6 +1,6 @@
 import '../data/models/tabeebi_models.dart';
 
-enum RootFlow { welcome, login, register, otp, main }
+enum RootFlow { welcome, login, register, otp, completeProfile, main }
 
 enum MainTab { home, appointments, ai, results, profile }
 

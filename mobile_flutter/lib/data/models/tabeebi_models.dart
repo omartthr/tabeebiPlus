@@ -176,6 +176,9 @@ class UserData {
     required this.phone,
     this.id,
     this.name,
+    this.firstName,
+    this.lastName,
+    this.age,
     this.isLogin,
     this.patientCode,
     this.token,
@@ -186,17 +189,28 @@ class UserData {
   final String phone;
   final String? id;
   final String? name;
+  final String? firstName;
+  final String? lastName;
+  final int? age;
   final bool? isLogin;
   final String? patientCode;
   final String? token;
   final int? avatarHue;
   final bool? isRegistered;
 
+  bool get needsProfile =>
+      (firstName == null || firstName!.trim().isEmpty) ||
+      (lastName == null || lastName!.trim().isEmpty) ||
+      age == null;
+
   factory UserData.fromJson(Map<String, dynamic> json) {
     return UserData(
       id: json['id']?.toString(),
       phone: json['phone']?.toString() ?? '',
       name: json['name']?.toString(),
+      firstName: json['first_name']?.toString(),
+      lastName: json['last_name']?.toString(),
+      age: int.tryParse(json['age']?.toString() ?? ''),
       isLogin: json['is_login'] == true || json['is_login']?.toString() == '1',
       patientCode: json['patient_code']?.toString(),
       token: json['token']?.toString(),
@@ -212,6 +226,9 @@ class UserData {
       'id': id,
       'phone': phone,
       'name': name,
+      'first_name': firstName,
+      'last_name': lastName,
+      'age': age,
       'is_login': isLogin,
       'patient_code': patientCode,
       'token': token,
@@ -224,6 +241,9 @@ class UserData {
     String? phone,
     String? id,
     String? name,
+    String? firstName,
+    String? lastName,
+    int? age,
     bool? isLogin,
     String? patientCode,
     String? token,
@@ -234,6 +254,9 @@ class UserData {
       phone: phone ?? this.phone,
       id: id ?? this.id,
       name: name ?? this.name,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      age: age ?? this.age,
       isLogin: isLogin ?? this.isLogin,
       patientCode: patientCode ?? this.patientCode,
       token: token ?? this.token,

@@ -37,6 +37,35 @@ class PatientController extends Controller
     }
 
     /**
+     * Hasta profil bilgilerini (ad, soyad, yaş) günceller
+     */
+    public function updateProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:60',
+            'last_name'  => 'required|string|max:60',
+            'age'        => 'required|integer|min:1|max:120',
+        ]);
+
+        $firstName = trim($validated['first_name']);
+        $lastName  = trim($validated['last_name']);
+        $fullName  = trim($firstName . ' ' . $lastName);
+
+        $patient = $request->user();
+        $patient->update([
+            'first_name'    => $firstName,
+            'last_name'     => $lastName,
+            'name'          => $fullName,
+            'age'           => (int) $validated['age'],
+            'is_registered' => true,
+        ]);
+
+        return response()->json([
+            'patient' => $patient->fresh(),
+        ]);
+    }
+
+    /**
      * Kullanıcı hesabını siler
      */
     public function destroy(Request $request)

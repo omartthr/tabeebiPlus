@@ -12,6 +12,7 @@ import '../features/ai/ai_chat_screen.dart';
 import '../features/appointments/appointments_screen.dart';
 import '../features/appointments/booking_screen.dart';
 import '../features/appointments/confirmed_screen.dart';
+import '../features/auth/complete_profile_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/register_screen.dart';
@@ -269,9 +270,31 @@ class _TabeebiRootState extends State<TabeebiRoot> {
         phone: pendingPhone ?? '',
         isLogin: pendingIsLogin,
         onVerified: (verifiedUser, token) async {
-          await _saveSession(verifiedUser, token);
           authToken = token;
           user = verifiedUser;
+          if (!pendingIsLogin || verifiedUser.needsProfile) {
+            setState(() {
+              _authBackwards = false;
+              flow = RootFlow.completeProfile;
+            });
+            return;
+          }
+          await _saveSession(verifiedUser, token);
+          _goMain();
+        },
+      );
+    }
+    if (flow == RootFlow.completeProfile) {
+      return CompleteProfileScreen(
+        api: api,
+        user: user ?? UserData(phone: pendingPhone ?? '', token: authToken),
+        onBack: _clearSession,
+        onCompleted: (completedUser) async {
+          final token = authToken ?? completedUser.token ?? '';
+          user = completedUser;
+          if (token.isNotEmpty) {
+            await _saveSession(completedUser, token);
+          }
           _goMain();
         },
       );

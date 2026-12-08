@@ -35,6 +35,10 @@ class TabeebiApiClient {
     return _send('POST', path, body: body);
   }
 
+  Future<ApiResult<dynamic>> put(String path, Map<String, dynamic> body) {
+    return _send('PUT', path, body: body);
+  }
+
   Future<ApiResult<dynamic>> patch(String path, Map<String, dynamic> body) {
     return _send('PATCH', path, body: body);
   }
@@ -69,6 +73,18 @@ class TabeebiApiClient {
 
   Future<ApiResult<dynamic>> getMe() {
     return get('/auth/me');
+  }
+
+  Future<ApiResult<dynamic>> updatePatientProfile({
+    required String firstName,
+    required String lastName,
+    required int age,
+  }) {
+    return put('/patient/profile', {
+      'first_name': firstName.trim(),
+      'last_name': lastName.trim(),
+      'age': age,
+    });
   }
 
   Future<ApiResult<dynamic>> getDoctors({List<String>? specialties}) {

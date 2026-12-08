@@ -155,8 +155,9 @@ class AuthController extends Controller
         $token = $patient->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'patient' => $patient,
-            'token'   => $token,
+            'patient'       => $patient,
+            'token'         => $token,
+            'needs_profile' => empty($patient->first_name) || empty($patient->last_name) || $patient->age === null,
         ]);
     }
 

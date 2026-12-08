@@ -74,8 +74,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/appointments/{id}',              [AppointmentController::class, 'update']);
 
     // Hasta
-    Route::get('/patient/counts', [PatientController::class, 'counts']);
-    Route::delete('/account',     [PatientController::class, 'destroy']);
+    Route::get('/patient/counts',   [PatientController::class, 'counts']);
+    Route::put('/patient/profile',  [PatientController::class, 'updateProfile']);
+    Route::patch('/patient/profile',[PatientController::class, 'updateProfile']);
+    Route::delete('/account',       [PatientController::class, 'destroy']);
 
     // Bildirimler
     Route::get('/notifications',           [NotificationController::class, 'index']);

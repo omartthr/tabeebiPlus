@@ -34,6 +34,13 @@ class AppLocalizations {
       'register_subtitle':
           'We use your number to verify and remind you about appointments.',
       'full_name': 'Full name',
+      'complete_profile_title': 'Your details',
+      'complete_profile_sub':
+          'Enter your first name, last name, and age to finish creating your account.',
+      'first_name': 'First name',
+      'last_name': 'Last name',
+      'age_label': 'Age',
+      'finish_setup': 'Complete registration',
       'name_placeholder': 'e.g. Mustafa Ali',
       'phone_number': 'Phone number',
       'privacy_notice':
@@ -289,6 +296,13 @@ class AppLocalizations {
       'register_subtitle':
           'Numaranızı doğrulama ve randevu hatırlatmaları için kullanıyoruz.',
       'full_name': 'Ad Soyad',
+      'complete_profile_title': 'Bilgilerini tamamla',
+      'complete_profile_sub':
+          'Hesabını tamamlamak için ad, soyad ve yaş bilgini gir.',
+      'first_name': 'Ad',
+      'last_name': 'Soyad',
+      'age_label': 'Yaş',
+      'finish_setup': 'Kaydı tamamla',
       'name_placeholder': 'örn. Mustafa Ali',
       'phone_number': 'Telefon numarası',
       'privacy_notice':
@@ -541,6 +555,13 @@ class AppLocalizations {
       'lets_know_you': 'دعنا نتعرف عليك',
       'register_subtitle': 'نستخدم رقمك للتحقق وتذكيرك بمواعيدك.',
       'full_name': 'الاسم الكامل',
+      'complete_profile_title': 'أكمل ملفك الشخصي',
+      'complete_profile_sub':
+          'أدخل الاسم الأول واسم العائلة والعمر لإكمال إنشاء حسابك.',
+      'first_name': 'الاسم الأول',
+      'last_name': 'اسم العائلة',
+      'age_label': 'العمر',
+      'finish_setup': 'إكمال التسجيل',
       'name_placeholder': 'مثال: مصطفى علي',
       'phone_number': 'رقم الهاتف',
       'privacy_notice':
@@ -788,6 +809,13 @@ class AppLocalizations {
       'register_subtitle':
           'ژمارەکەت بۆ دڵنیاکردنەوە و یادکردنەوەی نۆبەتەکانت بەکاردێنین.',
       'full_name': 'ناوی تەواو',
+      'complete_profile_title': 'زانیارییەکانت تەواو بکە',
+      'complete_profile_sub':
+          'ناو و پاشناو و تەمەنت بنووسە بۆ تەواوکردنی هەژمارەکەت.',
+      'first_name': 'ناو',
+      'last_name': 'پاشناو',
+      'age_label': 'تەمەن',
+      'finish_setup': 'تەواوکردنی تۆمارکردن',
       'name_placeholder': 'نموونە: مستەفا علی',
       'phone_number': 'ژمارەی تەلەفۆن',
       'privacy_notice':

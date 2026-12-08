@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tabeebi_flutter/core/network/tabeebi_api_client.dart';
 import 'package:tabeebi_flutter/data/models/tabeebi_models.dart';
+import 'package:tabeebi_flutter/features/auth/complete_profile_screen.dart';
 import 'package:tabeebi_flutter/features/auth/login_screen.dart';
 import 'package:tabeebi_flutter/features/auth/otp_screen.dart';
 import 'package:tabeebi_flutter/features/auth/register_screen.dart';
@@ -63,6 +64,28 @@ class _MockAuthApi extends TabeebiApiClient {
     return const ApiResult(
       error: 'Invalid verification code.',
       statusCode: 400,
+    );
+  }
+
+  @override
+  Future<ApiResult<dynamic>> updatePatientProfile({
+    required String firstName,
+    required String lastName,
+    required int age,
+  }) async {
+    return ApiResult(
+      data: {
+        'patient': {
+          'id': 'p1',
+          'phone': '9647501234567',
+          'first_name': firstName,
+          'last_name': lastName,
+          'name': '$firstName $lastName',
+          'age': age,
+          'is_registered': true,
+        },
+      },
+      statusCode: 200,
     );
   }
 }
@@ -159,5 +182,36 @@ void main() {
 
     expect(verifiedToken, 'real-sanctum-token');
     expect(verifiedUser?.isRegistered, isTrue);
+  });
+
+  testWidgets('CompleteProfileScreen saves first name, last name, and age', (
+    tester,
+  ) async {
+    UserData? completed;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CompleteProfileScreen(
+          api: _MockAuthApi(),
+          user: const UserData(phone: '9647501234567', token: 'tok'),
+          onCompleted: (u) => completed = u,
+        ),
+      ),
+    );
+
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(3));
+
+    await tester.enterText(fields.at(0), 'Efekan');
+    await tester.enterText(fields.at(1), 'Celik');
+    await tester.enterText(fields.at(2), '21');
+    await tester.pump();
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    expect(completed?.firstName, 'Efekan');
+    expect(completed?.lastName, 'Celik');
+    expect(completed?.name, 'Efekan Celik');
+    expect(completed?.age, 21);
   });
 }

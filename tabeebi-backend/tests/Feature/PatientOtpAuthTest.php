@@ -30,6 +30,9 @@ class PatientOtpAuthTest extends TestCase
             $table->uuid('id')->primary();
             $table->string('phone')->unique();
             $table->string('name');
+            $table->string('first_name')->nullable();
+            $table->string('last_name')->nullable();
+            $table->unsignedSmallInteger('age')->nullable();
             $table->integer('avatar_hue')->default(175);
             $table->boolean('is_registered')->default(false);
             $table->string('patient_code')->nullable();
@@ -96,14 +99,35 @@ class PatientOtpAuthTest extends TestCase
         ])->assertStatus(400);
         $this->assertDatabaseMissing('patients', ['phone' => $normalized]);
 
-        // 3. Correct OTP verifies, creates registered patient, returns token, deletes OTP
-        $this->postJson('/api/auth/verify-otp', [
+        // 3. Correct OTP verifies, creates registered patient, returns token + needs_profile: true, deletes OTP
+        $verifyRes = $this->postJson('/api/auth/verify-otp', [
             'phone' => $phone,
             'code' => $realCode,
         ])->assertOk()
+            ->assertJsonPath('needs_profile', true)
             ->assertJsonStructure(['patient' => ['id', 'phone', 'name'], 'token']);
 
-        $this->assertDatabaseHas('patients', ['phone' => $normalized, 'is_registered' => 1]);
+        $token = $verifyRes->json('token');
+
+        // 3b. Complete profile (first_name, last_name, age)
+        $this->withToken($token)->putJson('/api/patient/profile', [
+            'first_name' => 'Efekan',
+            'last_name' => 'Celik',
+            'age' => 21,
+        ])->assertOk()
+            ->assertJsonPath('patient.first_name', 'Efekan')
+            ->assertJsonPath('patient.last_name', 'Celik')
+            ->assertJsonPath('patient.name', 'Efekan Celik')
+            ->assertJsonPath('patient.age', 21);
+
+        $this->assertDatabaseHas('patients', [
+            'phone' => $normalized,
+            'first_name' => 'Efekan',
+            'last_name' => 'Celik',
+            'name' => 'Efekan Celik',
+            'age' => 21,
+            'is_registered' => 1,
+        ]);
         $this->assertDatabaseMissing('phone_otps', ['phone' => $normalized]);
 
         // 4. Replaying the same OTP fails
@@ -129,7 +153,9 @@ class PatientOtpAuthTest extends TestCase
             'phone' => $phone,
             'code' => $loginCode,
             'purpose' => 'login',
-        ])->assertOk()->assertJsonStructure(['patient', 'token']);
+        ])->assertOk()
+            ->assertJsonPath('needs_profile', false)
+            ->assertJsonStructure(['patient', 'token']);
     }
 
     public function test_expired_otp_is_rejected_and_cleaned_up(): void
