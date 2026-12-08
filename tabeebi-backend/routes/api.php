@@ -20,9 +20,9 @@ Route::middleware('throttle:5,1')->group(function () {
     // OTP: dakikada en fazla 5 istek (brute force koruması)
     Route::post('/auth/send-otp',   [AuthController::class, 'sendOtp']);
     Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp']);
-    Route::post('/auth/login',      [AuthController::class, 'sendOtp']);
+    Route::post('/auth/login',      [AuthController::class, 'login']);
+    Route::post('/auth/register',   [AuthController::class, 'register']);
 });
-Route::post('/auth/register', [AuthController::class, 'register']);
 
 // --- Doktor Listesi (Public) ---
 Route::get('/doctors/recommended',  [DoctorController::class, 'recommended']);

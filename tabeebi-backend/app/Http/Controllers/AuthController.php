@@ -4,84 +4,103 @@ namespace App\Http\Controllers;
 
 use App\Models\Patient;
 use App\Models\PhoneOtp;
+use App\Services\WhatsAppOtpService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use RuntimeException;
 
 class AuthController extends Controller
 {
+    private function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+        $digits = ltrim($digits, '0');
+        if (!str_starts_with($digits, '964') && !str_starts_with($digits, '90')) {
+            $digits = '964' . $digits;
+        }
+        return $digits;
+    }
+
     /**
      * Hastayı telefon numarasıyla getirir
      */
     public function getPatient($phone)
     {
-        $phone = ltrim($phone, '+0');
-        if (!str_starts_with($phone, '964')) {
-            $phone = '964' . $phone;
-        }
-
-        $patient = Patient::where('phone', $phone)->first();
+        $normalized = $this->normalizePhone($phone);
+        $patient = Patient::where('phone', $normalized)->first();
         if (!$patient) {
-            return response()->json(['error' => 'Patient not found'], 404);
+            return response()->json(['error' => 'Account not found. Please register first.'], 404);
         }
         return response()->json($patient);
     }
 
     /**
-     * Giriş veya kayıt için OTP gönderir (Supabase signInWithOtp karşılığı)
+     * Mevcut hasta girişi için OTP gönderir (kayıtsız numaraya izin vermez)
+     */
+    public function login(Request $request)
+    {
+        $request->merge(['purpose' => 'login']);
+        return $this->sendOtp($request);
+    }
+
+    /**
+     * Yeni hasta kaydı için OTP gönderir (zaten kayıtlıysa 409 döner; OTP doğrulanmadan DB kaydı açmaz)
+     */
+    public function register(Request $request)
+    {
+        $request->merge(['purpose' => 'register']);
+        return $this->sendOtp($request);
+    }
+
+    /**
+     * Giriş veya kayıt için gerçek WhatsApp OTP gönderir
      */
     public function sendOtp(Request $request)
     {
         $request->validate([
-            'phone' => 'required|string',
+            'phone'   => 'required|string',
+            'purpose' => 'sometimes|in:login,register',
         ]);
 
-        $phone = $request->phone;
-        // Irak Ülke Kodu Sabitleme (+964)
-        $phone = ltrim($phone, '+0'); // Başındaki varsa 0 veya + işaretini at
-        if (!str_starts_with($phone, '964')) {
-            $phone = '964' . $phone;
+        $phone   = $this->normalizePhone($request->phone);
+        $purpose = $request->input('purpose', 'register');
+        $exists  = Patient::where('phone', $phone)->exists();
+
+        if ($purpose === 'login' && !$exists) {
+            return response()->json([
+                'error' => 'Account not found. Please register first.',
+            ], 404);
         }
 
-        // 4 haneli sabit test kodu
-        $code = '1234'; // TEST MODU: Normalde -> (string) rand(1000, 9999); 
-        \Log::info("TEST OTP for $phone is $code");
+        if ($purpose === 'register' && $exists) {
+            return response()->json([
+                'error' => 'An account with this phone number already exists. Please log in.',
+            ], 409);
+        }
+
+        $code = (string) random_int(1000, 9999);
+
+        try {
+            app(WhatsAppOtpService::class)->sendOtp($phone, $code, 'Tabeebi+');
+        } catch (RuntimeException $e) {
+            $status = in_array($e->getCode(), [502, 503], true) ? $e->getCode() : 502;
+            return response()->json(['error' => $e->getMessage()], $status);
+        }
 
         PhoneOtp::updateOrCreate(
             ['phone' => $phone],
             [
-                'otp' => $code,
+                'otp'        => $code,
                 'expires_at' => now()->addMinutes(10),
-                'created_at' => now()
+                'created_at' => now(),
             ]
         );
 
-        // TEST İÇİN GEÇİCİ OLARAK KAPATILDI
-        /*
-        try {
-            $sid = env('TWILIO_SID');
-            $token = env('TWILIO_AUTH_TOKEN');
-            $twilioWhatsapp = env('TWILIO_WHATSAPP_NUMBER'); // 'whatsapp:+14155238886'
-
-            if ($sid && $token && $twilioWhatsapp) {
-                $twilio = new \Twilio\Rest\Client($sid, $token);
-                
-                $to = 'whatsapp:+' . $phone;
-                
-                $twilio->messages->create($to, [
-                    'from' => $twilioWhatsapp,
-                    'body' => "Tabeebi+ doğrulama kodunuz: *" . $code . "*\n\nBu kod 10 dakika geçerlidir."
-                ]);
-                \Log::info("WhatsApp OTP sent via Twilio to $to");
-            }
-        } catch (\Exception $e) {
-            \Log::error('Twilio SMS Hatasi: ' . $e->getMessage());
-        }
-        */
-
         return response()->json([
-            'message'    => 'OTP sent successfully (Test Mode)',
+            'message'    => 'Verification code sent via WhatsApp.',
             'expires_in' => '10 minutes',
-            'test_otp'   => $code
         ]);
     }
 
@@ -91,97 +110,54 @@ class AuthController extends Controller
     public function verifyOtp(Request $request)
     {
         $request->validate([
-            'phone' => 'required|string',
-            'code' => 'required|string',
+            'phone'   => 'required|string',
+            'code'    => 'required|string',
+            'purpose' => 'sometimes|in:login,register',
+            'name'    => 'sometimes|nullable|string|max:120',
         ]);
 
-        $phone = $request->phone;
-        $phone = ltrim($phone, '+0');
-        if (!str_starts_with($phone, '964')) {
-            $phone = '964' . $phone;
-        }
-
-        \Log::info("Verifying OTP for phone: $phone. Provided code: {$request->code}");
-        \Log::info("Current DB Records: " . json_encode(PhoneOtp::all()));
-
+        $phone     = $this->normalizePhone($request->phone);
+        $purpose   = $request->input('purpose');
         $otpRecord = PhoneOtp::where('phone', $phone)->first();
 
-        if (!$otpRecord) {
-            \Log::error("OTP Record NOT FOUND for $phone");
-            return response()->json(['error' => 'Invalid OTP code - record not found'], 400);
-        }
-        
-        if ($otpRecord->otp !== $request->code) {
-            \Log::error("OTP Mismatch! DB: {$otpRecord->otp}, Req: {$request->code}");
-            return response()->json(['error' => 'Invalid OTP code - mismatch'], 400);
+        if (!$otpRecord || $otpRecord->otp !== $request->code) {
+            return response()->json(['error' => 'Invalid verification code.'], 400);
         }
 
         if (now()->isAfter($otpRecord->expires_at)) {
-            return response()->json(['error' => 'OTP expired'], 400);
+            $otpRecord->delete();
+            return response()->json(['error' => 'Verification code has expired. Please request a new one.'], 400);
         }
 
-        // Doğrulandı, kod silinir
+        if ($purpose === 'login' && !Patient::where('phone', $phone)->exists()) {
+            $otpRecord->delete();
+            return response()->json(['error' => 'Account not found. Please register first.'], 404);
+        }
+
+        // Doğrulandı, kod tek kullanımlık olarak silinir
         $otpRecord->delete();
-        \Log::info("OTP deleted for $phone. Creating/finding patient...");
 
-        try {
-            // Hastayı bul veya yeni kayıt oluştur
-            $patient = Patient::firstOrCreate(
-                ['phone' => $phone],
-                [
-                    'name' => 'User ' . substr($phone, -4),
-                    'avatar_hue' => rand(0, 360)
-                ]
-            );
-            \Log::info("Patient found/created: ID={$patient->id}, phone={$patient->phone}");
-        } catch (\Exception $e) {
-            \Log::error("PATIENT CREATE FAILED: " . $e->getMessage());
-            return response()->json(['error' => 'Patient save error: ' . $e->getMessage()], 500);
+        $providedName = trim((string) $request->input('name', ''));
+        $patient = Patient::firstOrCreate(
+            ['phone' => $phone],
+            [
+                'name'          => $providedName !== '' ? $providedName : ('User ' . substr($phone, -4)),
+                'avatar_hue'    => random_int(0, 360),
+                'is_registered' => true,
+            ]
+        );
+
+        if (!$patient->is_registered) {
+            $patient->is_registered = true;
+            $patient->save();
         }
 
-        try {
-            // Sanctum API Token oluştur
-            \Log::info("Creating token for patient ID: {$patient->id}");
-            $token = $patient->createToken('auth_token')->plainTextToken;
-            \Log::info("Token created successfully!");
-        } catch (\Exception $e) {
-            \Log::error("TOKEN CREATE FAILED: " . $e->getMessage());
-            return response()->json(['error' => 'Token error: ' . $e->getMessage()], 500);
-        }
+        $token = $patient->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'patient' => $patient,
-            'token' => $token
+            'token'   => $token,
         ]);
-    }
-
-    /**
-     * Yeni Kullanıcı Kaydı (Kayıt olup hemen ardından OTP gönderir)
-     */
-    public function register(Request $request)
-    {
-        $phone = $request->phone;
-        $phone = ltrim($phone, '+0');
-        if (!str_starts_with($phone, '964')) {
-            $phone = '964' . $phone;
-        }
-        
-        $request->merge(['phone' => $phone]);
-
-        $request->validate([
-            'phone' => 'required|string|unique:patients,phone'
-        ]);
-
-        // Hasta kaydı oluştur
-        $patient = Patient::create([
-            'phone' => $request->phone,
-            'name' => 'User ' . substr($request->phone, -4),
-            'avatar_hue' => rand(0, 360),
-            'is_registered' => true
-        ]);
-
-        // Kayıt başarılıysa hemen OTP Gönder
-        return $this->sendOtp($request);
     }
 
     /**

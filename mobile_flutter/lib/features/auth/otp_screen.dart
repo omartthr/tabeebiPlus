@@ -44,6 +44,7 @@ class _OtpScreenState extends State<OtpScreen> {
   bool registeredForOtp = false;
   bool verified = false;
   int errorTick = 0;
+  String? errorMessage;
   Timer? _countdown;
   Timer? _verifyDelay;
 
@@ -58,7 +59,6 @@ class _OtpScreenState extends State<OtpScreen> {
     super.initState();
     codeFocus.addListener(_refreshOtpState);
     _sendOtp();
-    _tick();
   }
 
   @override
@@ -92,11 +92,16 @@ class _OtpScreenState extends State<OtpScreen> {
     if (!mounted) return;
     setState(() => sending = false);
     if (result.error != null) {
+      _countdown?.cancel();
+      seconds.value = 0;
       ErrorHandler.showError(
         context,
         result.error ?? 'WhatsApp code could not be sent. Try again.',
       );
+      return;
     }
+    seconds.value = 60;
+    _tick();
   }
 
   Future<ApiResult<dynamic>> _requestOtp() async {
@@ -119,11 +124,10 @@ class _OtpScreenState extends State<OtpScreen> {
     code.clear();
     setState(() {
       errorTick = 0;
+      errorMessage = null;
     });
-    seconds.value = 60;
     codeFocus.requestFocus();
     _otpVersion.value++;
-    _tick();
     await _sendOtp();
   }
 
@@ -142,6 +146,7 @@ class _OtpScreenState extends State<OtpScreen> {
         submitting = false;
         verified = false;
         errorTick++;
+        errorMessage = result.error;
       });
       await Future<void>.delayed(const Duration(milliseconds: 520));
       if (!mounted) return;
@@ -227,11 +232,12 @@ class _OtpScreenState extends State<OtpScreen> {
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 180),
                         child: errorTick > 0 && !submitting
-                            ? const Text(
-                                'The code is incorrect. Try again.',
-                                key: ValueKey('otp-error'),
+                            ? Text(
+                                errorMessage ??
+                                    'The code is incorrect. Try again.',
+                                key: const ValueKey('otp-error'),
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: AppColors.red500,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,

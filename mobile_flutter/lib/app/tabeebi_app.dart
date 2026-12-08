@@ -247,6 +247,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     if (flow == RootFlow.register) {
       return RegisterScreen(
         onBack: _handleBack,
+        api: api,
         onOtp: (name, phone) => setState(() {
           _authBackwards = false;
           pendingName = name;

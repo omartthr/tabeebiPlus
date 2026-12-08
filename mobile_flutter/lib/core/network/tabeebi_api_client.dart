@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 class ApiResult<T> {
-  const ApiResult({this.data, this.error});
+  const ApiResult({this.data, this.error, this.statusCode});
 
   final T? data;
   final String? error;
+  final int? statusCode;
 
   bool get ok => error == null;
 }
@@ -47,15 +48,19 @@ class TabeebiApiClient {
   }
 
   Future<ApiResult<dynamic>> sendOtp(String phone) {
-    return post('/auth/send-otp', {'phone': phone});
+    return post('/auth/send-otp', {'phone': phone, 'purpose': 'register'});
   }
 
   Future<ApiResult<dynamic>> login(String phone) {
-    return post('/auth/login', {'phone': phone});
+    return post('/auth/login', {'phone': phone, 'purpose': 'login'});
   }
 
   Future<ApiResult<dynamic>> register(String phone, String name) {
-    return post('/auth/register', {'phone': phone, 'name': name});
+    return post('/auth/register', {
+      'phone': phone,
+      'name': name,
+      'purpose': 'register',
+    });
   }
 
   Future<ApiResult<dynamic>> verifyOtp(String phone, String code) {
@@ -164,6 +169,7 @@ class TabeebiApiClient {
           : baseUri.replace(query: _queryString(query, queryAll));
       final request = await _httpClient.openUrl(method, uri);
       request.headers.contentType = ContentType.json;
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       final token = await tokenProvider?.call();
       if (token != null && token.isNotEmpty) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -176,12 +182,27 @@ class TabeebiApiClient {
         const Duration(seconds: 12),
       );
       final raw = await response.transform(utf8.decoder).join();
-      final decoded = raw.isEmpty ? null : jsonDecode(raw);
+      dynamic decoded;
+      if (raw.isNotEmpty) {
+        try {
+          decoded = jsonDecode(raw);
+        } catch (_) {
+          decoded = null;
+        }
+      }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        return ApiResult(data: decoded);
+        return ApiResult(data: decoded, statusCode: response.statusCode);
       }
-      return ApiResult(error: 'HTTP ${response.statusCode}');
+      final serverMessage = decoded is Map
+          ? (decoded['error'] ?? decoded['message'])?.toString()
+          : null;
+      return ApiResult(
+        error: serverMessage != null && serverMessage.isNotEmpty
+            ? serverMessage
+            : 'HTTP ${response.statusCode}',
+        statusCode: response.statusCode,
+      );
     } catch (error) {
       return ApiResult(error: error.toString());
     }

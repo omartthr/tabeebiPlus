@@ -170,12 +170,15 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => checking = false);
 
-    if (result.error != null && !result.error!.contains('HTTP 404')) {
+    final isNotFound =
+        result.statusCode == 404 || result.error?.contains('HTTP 404') == true;
+
+    if (result.error != null && !isNotFound) {
       ErrorHandler.showError(context, result.error!);
       return;
     }
 
-    if (result.data == null || result.error?.contains('HTTP 404') == true) {
+    if (result.data == null || isNotFound) {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(

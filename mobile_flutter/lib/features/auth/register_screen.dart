@@ -4,7 +4,9 @@ import '../../shared/widgets/liquid_glass_surface.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/localization/app_localizations.dart';
+import '../../core/network/tabeebi_api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/error_handler.dart';
 import '../../shared/widgets/top_bar.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -13,11 +15,13 @@ class RegisterScreen extends StatefulWidget {
     required this.onBack,
     required this.onOtp,
     required this.onLogin,
+    this.api,
   });
 
   final VoidCallback onBack;
   final void Function(String name, String phone) onOtp;
   final VoidCallback onLogin;
+  final TabeebiApiClient? api;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -26,6 +30,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final name = TextEditingController();
   final phone = TextEditingController();
+  bool checking = false;
 
   bool get valid => phone.text.replaceAll(RegExp(r'\D'), '').length >= 10;
 
@@ -125,12 +130,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               : AppCardStyle.shadows,
                         ),
                         child: FilledButton(
-                          onPressed: valid
-                              ? () => widget.onOtp(
-                                  "",
-                                  phone.text.replaceAll(RegExp(r'\D'), ''),
-                                )
-                              : null,
+                          onPressed: valid && !checking ? _continue : null,
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(56),
                             backgroundColor: Colors.transparent,
@@ -140,14 +140,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               borderRadius: BorderRadius.circular(999),
                             ),
                           ),
-                          child: Text(
-                            AppLocalizations.t('continue_btn'),
-                            style: TextStyle(
-                              color: valid ? Colors.white : AppColors.ink400,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 16,
-                            ),
-                          ),
+                          child: checking
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : Text(
+                                  AppLocalizations.t('continue_btn'),
+                                  style: TextStyle(
+                                    color: valid
+                                        ? Colors.white
+                                        : AppColors.ink400,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
+                                  ),
+                                ),
                         ),
                       ),
                     ),
@@ -161,6 +172,58 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _continue() async {
+    final cleanPhone = phone.text.replaceAll(RegExp(r'\D'), '');
+    if (widget.api == null) {
+      widget.onOtp('', cleanPhone);
+      return;
+    }
+
+    setState(() => checking = true);
+    final result = await widget.api!.getPatient(cleanPhone);
+    if (!mounted) return;
+    setState(() => checking = false);
+
+    final isNotFound =
+        result.statusCode == 404 || result.error?.contains('HTTP 404') == true;
+
+    if (result.error != null && !isNotFound) {
+      ErrorHandler.showError(context, result.error!);
+      return;
+    }
+
+    if (result.data != null && !isNotFound) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Text(AppLocalizations.t('login_title')),
+          content: const Text(
+            'An account with this phone number already exists. Please log in.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.t('ok')),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                widget.onLogin();
+              },
+              child: Text(AppLocalizations.t('login_title')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    widget.onOtp('', cleanPhone);
   }
 }
 
