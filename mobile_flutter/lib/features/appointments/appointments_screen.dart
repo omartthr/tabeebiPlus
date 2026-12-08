@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass_surface.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/tabeebi_date_utils.dart';
 import '../../data/models/tabeebi_models.dart';
 import '../../data/repositories/tabeebi_repository.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -12,11 +14,13 @@ class AppointmentsScreen extends StatefulWidget {
     required this.repository,
     required this.onBookAgain,
     required this.onResults,
+    this.onReschedule,
   });
 
   final TabeebiRepository repository;
   final ValueChanged<Doctor> onBookAgain;
   final VoidCallback onResults;
+  final void Function(Appointment appointment, Doctor doctor)? onReschedule;
 
   @override
   State<AppointmentsScreen> createState() => _AppointmentsScreenState();
@@ -49,11 +53,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
             child: Text(
-              'My bookings',
-              style: TextStyle(
+              AppLocalizations.t('my_bookings'),
+              style: const TextStyle(
                 color: AppColors.ink900,
                 fontSize: 28,
                 fontWeight: FontWeight.w900,
@@ -96,12 +100,14 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   child: Row(
                     children: [
                       _TabButton(
-                        label: 'Upcoming (${upcomingList.length})',
+                        label:
+                            '${AppLocalizations.t('tab_upcoming')} (${upcomingList.length})',
                         active: upcoming,
                         onTap: () => setState(() => upcoming = true),
                       ),
                       _TabButton(
-                        label: 'Past (${pastList.length})',
+                        label:
+                            '${AppLocalizations.t('tab_past')} (${pastList.length})',
                         active: !upcoming,
                         onTap: () => setState(() => upcoming = false),
                       ),
@@ -167,8 +173,10 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                                   const SizedBox(height: 14),
                                   Text(
                                     upcoming
-                                        ? 'No upcoming appointments'
-                                        : 'No past appointments',
+                                        ? AppLocalizations.t(
+                                            'no_upcoming_title',
+                                          )
+                                        : AppLocalizations.t('no_past_title'),
                                     style: const TextStyle(
                                       color: AppColors.ink900,
                                       fontWeight: FontWeight.w700,
@@ -178,8 +186,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                                   const SizedBox(height: 4),
                                   Text(
                                     upcoming
-                                        ? 'Book an appointment to get started.'
-                                        : 'Your completed appointments will appear here.',
+                                        ? AppLocalizations.t('no_upcoming_sub')
+                                        : AppLocalizations.t('no_past_sub'),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       color: AppColors.ink400,
@@ -200,7 +208,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                               key: ValueKey(appointment.id),
                               appointment: appointment,
                               isUpcoming: upcoming,
-                              onCancel: () => _cancel(appointment.id),
+                              onReschedule: () =>
+                                  _handleReschedule(appointment),
+                              onCancel: () => _cancel(appointment),
                               onRate: () => _openRatingModal(appointment),
                               onResults: widget.onResults,
                             );
@@ -215,36 +225,90 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
   }
 
-  Future<void> _cancel(String id) async {
+  Future<void> _handleReschedule(Appointment appointment) async {
+    if (appointment.status.toLowerCase() != 'pending') {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: Text(AppLocalizations.t('reschedule_denied_title')),
+          content: Text(AppLocalizations.t('reschedule_denied_message')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(AppLocalizations.t('ok')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    Doctor? doctor;
+    if (appointment.doctorId != null && appointment.doctorId!.isNotEmpty) {
+      doctor = await widget.repository.getDoctor(appointment.doctorId!);
+    }
+    if (!mounted) return;
+
+    final resolvedDoctor =
+        doctor ??
+        Doctor(
+          id: appointment.doctorId ?? '',
+          name: appointment.doctor,
+          specialty: appointment.specialty,
+          rating: 0,
+          reviews: 0,
+          price: appointment.price ?? 0,
+          today: true,
+          exp: '1 yrs',
+          loc: appointment.clinic ?? '',
+          initials: appointment.initials,
+          hue: appointment.hue,
+        );
+
+    widget.onReschedule?.call(appointment, resolvedDoctor);
+  }
+
+  Future<void> _cancel(Appointment appointment) async {
+    final isConfirmed = appointment.status.toLowerCase() == 'confirmed';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel appointment'),
-        content: const Text(
-          'Are you sure you want to cancel this appointment?',
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(AppLocalizations.t('cancel_confirm_title')),
+        content: Text(
+          isConfirmed
+              ? AppLocalizations.t('cancel_confirmed_warning')
+              : AppLocalizations.t('cancel_confirm_message'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('No'),
+            child: Text(AppLocalizations.t('no')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.red500),
-            child: const Text('Yes, cancel'),
+            child: Text(AppLocalizations.t('yes_cancel')),
           ),
         ],
       ),
     );
     if (confirmed != true) return;
 
-    final ok = await widget.repository.cancelAppointment(id);
+    final ok = await widget.repository.cancelAppointment(appointment.id);
     if (!mounted) return;
-    if (ok) setState(() => future = widget.repository.getMyAppointments());
+    if (ok) {
+      setState(() => future = widget.repository.getMyAppointments());
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          ok ? 'Appointment cancelled.' : 'Could not cancel appointment.',
+          ok
+              ? AppLocalizations.t('appointment_cancelled')
+              : AppLocalizations.t('appointment_cancel_failed'),
         ),
         backgroundColor: ok ? AppColors.teal800 : AppColors.red500,
       ),
@@ -271,7 +335,9 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                ok ? 'Rating submitted!' : 'Could not submit rating.',
+                ok
+                    ? AppLocalizations.t('rating_submitted')
+                    : AppLocalizations.t('rating_submit_failed'),
               ),
               backgroundColor: ok ? AppColors.teal800 : AppColors.red500,
             ),
@@ -341,6 +407,7 @@ class _AppointmentCard extends StatelessWidget {
     super.key,
     required this.appointment,
     required this.isUpcoming,
+    required this.onReschedule,
     required this.onCancel,
     required this.onRate,
     required this.onResults,
@@ -348,6 +415,7 @@ class _AppointmentCard extends StatelessWidget {
 
   final Appointment appointment;
   final bool isUpcoming;
+  final VoidCallback onReschedule;
   final VoidCallback onCancel;
   final VoidCallback onRate;
   final VoidCallback onResults;
@@ -429,7 +497,7 @@ class _AppointmentCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  appointment.date,
+                  formatLocalizedDate(appointment.date),
                   style: const TextStyle(
                     color: AppColors.ink700,
                     fontWeight: FontWeight.w700,
@@ -481,16 +549,18 @@ class _AppointmentCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _ActionBtn(
-                    label: 'Reschedule',
-                    color: AppColors.teal800,
+                    label: AppLocalizations.t('reschedule'),
+                    color: appointment.status.toLowerCase() == 'pending'
+                        ? AppColors.teal800
+                        : AppColors.ink400,
                     outline: true,
-                    onTap: onCancel,
+                    onTap: onReschedule,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _ActionBtn(
-                    label: 'Cancel',
+                    label: AppLocalizations.t('cancel'),
                     color: AppColors.red500,
                     outline: true,
                     onTap: onCancel,
@@ -504,7 +574,7 @@ class _AppointmentCard extends StatelessWidget {
                 if (canRate)
                   Expanded(
                     child: _ActionBtn(
-                      label: 'Rate visit',
+                      label: AppLocalizations.t('rate_visit'),
                       color: AppColors.teal800,
                       outline: true,
                       onTap: onRate,
@@ -513,7 +583,7 @@ class _AppointmentCard extends StatelessWidget {
                 if (canRate) const SizedBox(width: 8),
                 Expanded(
                   child: _ActionBtn(
-                    label: 'View result',
+                    label: AppLocalizations.t('view_result'),
                     color: AppColors.teal800,
                     outline: true,
                     onTap: onResults,
@@ -544,7 +614,9 @@ class _AppointmentCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'Your rating: ${appointment.rating!.toStringAsFixed(1)}',
+                      AppLocalizations.t('your_rating_value', {
+                        'rating': appointment.rating!.toStringAsFixed(1),
+                      }),
                       style: const TextStyle(
                         color: AppColors.teal800,
                         fontSize: 12,
@@ -654,9 +726,9 @@ class _RatingModalState extends State<_RatingModal> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const Text(
-            'Rate your visit',
-            style: TextStyle(
+          Text(
+            AppLocalizations.t('rate_your_visit'),
+            style: const TextStyle(
               color: AppColors.ink900,
               fontSize: 20,
               fontWeight: FontWeight.w900,
@@ -693,7 +765,7 @@ class _RatingModalState extends State<_RatingModal> {
             minLines: 3,
             maxLines: 5,
             decoration: InputDecoration(
-              hintText: 'Leave a review (optional)',
+              hintText: AppLocalizations.t('leave_review_optional'),
               hintStyle: const TextStyle(color: AppColors.ink400),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.72),
@@ -718,9 +790,9 @@ class _RatingModalState extends State<_RatingModal> {
                 boxShadow: AppShadows.button,
               ),
               alignment: Alignment.center,
-              child: const Text(
-                'Submit rating',
-                style: TextStyle(
+              child: Text(
+                AppLocalizations.t('submit_rating'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
@@ -731,9 +803,9 @@ class _RatingModalState extends State<_RatingModal> {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Skip',
-              style: TextStyle(color: AppColors.ink500),
+            child: Text(
+              AppLocalizations.t('skip'),
+              style: const TextStyle(color: AppColors.ink500),
             ),
           ),
         ],

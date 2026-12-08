@@ -52,20 +52,20 @@ class ErrorHandler {
         lowerErr.contains('handshake') ||
         lowerErr.contains('network')) {
       friendlyMessage =
-          '${AppLocalizations.t('something_went_wrong')}Network connection error. Please check your internet.';
+          '${AppLocalizations.t('something_went_wrong')}${AppLocalizations.t('err_network')}';
     } else if (lowerErr.contains('timeout')) {
       friendlyMessage =
-          '${AppLocalizations.t('something_went_wrong')}Request timeout. Please try again.';
+          '${AppLocalizations.t('something_went_wrong')}${AppLocalizations.t('err_timeout')}';
     } else if (lowerErr.contains('http 401') ||
         lowerErr.contains('unauthorized')) {
       friendlyMessage =
-          '${AppLocalizations.t('something_went_wrong')}Session expired. Please log in again.';
+          '${AppLocalizations.t('something_went_wrong')}${AppLocalizations.t('err_unauthorized')}';
     } else if (lowerErr.contains('http 404')) {
       friendlyMessage =
-          '${AppLocalizations.t('something_went_wrong')}Requested source not found.';
+          '${AppLocalizations.t('something_went_wrong')}${AppLocalizations.t('err_not_found')}';
     } else if (lowerErr.contains('http 50')) {
       friendlyMessage =
-          '${AppLocalizations.t('something_went_wrong')}Server error. Please try again later.';
+          '${AppLocalizations.t('something_went_wrong')}${AppLocalizations.t('err_server')}';
     } else {
       friendlyMessage = AppLocalizations.t('something_went_wrong') + rawError;
     }

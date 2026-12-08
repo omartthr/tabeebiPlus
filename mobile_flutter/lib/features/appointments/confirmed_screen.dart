@@ -4,6 +4,7 @@ import '../../shared/widgets/liquid_glass_surface.dart';
 import '../../app/app_route.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/tabeebi_date_utils.dart';
 import '../../shared/widgets/doc_avatar.dart';
 
 class ConfirmedScreen extends StatelessWidget {
@@ -230,7 +231,7 @@ class _TicketCard extends StatelessWidget {
                     _TicketCell(
                       width: width,
                       label: AppLocalizations.t('ticket_date'),
-                      value: booking.day,
+                      value: formatLocalizedDate(booking.day),
                     ),
                     _TicketCell(
                       width: width,
@@ -242,7 +243,7 @@ class _TicketCard extends StatelessWidget {
                       label: AppLocalizations.t('ticket_location'),
                       value: booking.doctor.loc.isNotEmpty
                           ? booking.doctor.loc
-                          : 'Clinic',
+                          : AppLocalizations.t('clinic_default'),
                     ),
                     _TicketCell(
                       width: width,

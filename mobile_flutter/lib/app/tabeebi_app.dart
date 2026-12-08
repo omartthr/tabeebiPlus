@@ -100,6 +100,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
   UserData? user;
   Specialty? selectedSpecialty;
   Doctor? selectedDoctor;
+  Appointment? rescheduleAppointment;
   BookingDraft? confirmedBooking;
   String? pendingName;
   String? pendingPhone;
@@ -156,6 +157,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     setState(() {
       flow = RootFlow.main;
       stack = StackScreen.main;
+      rescheduleAppointment = null;
       _screenHistory.clear();
       if (nextTab != null) tab = nextTab;
     });
@@ -165,6 +167,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
     StackScreen next, {
     Specialty? specialty,
     Doctor? doctor,
+    Appointment? reschedule,
     BookingDraft? booking,
   }) {
     setState(() {
@@ -172,6 +175,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
       stack = next;
       selectedSpecialty = specialty ?? selectedSpecialty;
       selectedDoctor = doctor ?? selectedDoctor;
+      rescheduleAppointment = next == StackScreen.booking ? reschedule : null;
       confirmedBooking = booking ?? confirmedBooking;
     });
   }
@@ -306,7 +310,7 @@ class _TabeebiRootState extends State<TabeebiRoot> {
         onTabChanged: (next) => setState(() => tab = next),
         home: HomeScreen(
           repository: repository,
-          userName: user?.name ?? 'User',
+          userName: user?.name ?? AppLocalizations.t('user_default'),
           onNotifications: () => _openStack(StackScreen.notifications),
           onSpecialty: (specialty) =>
               _openStack(StackScreen.doctorList, specialty: specialty),
@@ -316,9 +320,14 @@ class _TabeebiRootState extends State<TabeebiRoot> {
           repository: repository,
           onBookAgain: (doctor) =>
               _openStack(StackScreen.booking, doctor: doctor),
+          onReschedule: (appointment, doctor) => _openStack(
+            StackScreen.booking,
+            doctor: doctor,
+            reschedule: appointment,
+          ),
           onResults: () => setState(() => tab = MainTab.results),
         ),
-        ai: const AiChatScreen(),
+        ai: AiChatScreen(),
         results: ResultsScreen(repository: repository),
         profile: ProfileScreen(
           user: user,
@@ -352,9 +361,11 @@ class _TabeebiRootState extends State<TabeebiRoot> {
         doctor: selectedDoctor ?? doctors.first,
         repository: repository,
         patientId: user?.id,
+        rescheduleAppointment: rescheduleAppointment,
         onBack: _handleBack,
         onConfirmed: (booking) =>
             _openStack(StackScreen.confirmed, booking: booking),
+        onRescheduled: () => _goMain(nextTab: MainTab.appointments),
       ),
       StackScreen.confirmed => ConfirmedScreen(
         booking:

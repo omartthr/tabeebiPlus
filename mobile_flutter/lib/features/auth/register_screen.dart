@@ -93,7 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const _PrivacyNotice(),
+                    _PrivacyNotice(),
                     const SizedBox(height: 30),
                     ValueListenableBuilder<TextEditingValue>(
                       valueListenable: phone,
@@ -202,9 +202,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             borderRadius: BorderRadius.circular(24),
           ),
           title: Text(AppLocalizations.t('login_title')),
-          content: const Text(
-            'An account with this phone number already exists. Please log in.',
-          ),
+          content: Text(AppLocalizations.t('account_exists_desc')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),

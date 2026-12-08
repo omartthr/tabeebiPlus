@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass_surface.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/tabeebi_models.dart';
 import '../../data/repositories/tabeebi_repository.dart';
@@ -34,33 +35,29 @@ class HelpScreenState extends State<HelpScreen> {
     return true;
   }
 
-  final List<Map<String, String>> _categories = [
-    {'id': 'booking', 'label': 'Booking'},
-    {'id': 'payment', 'label': 'Payment'},
-    {'id': 'result', 'label': 'Results'},
-    {'id': 'other', 'label': 'Other'},
+  List<Map<String, String>> get _categories => [
+    {'id': 'booking', 'label': AppLocalizations.t('cat_booking')},
+    {'id': 'payment', 'label': AppLocalizations.t('cat_payment')},
+    {'id': 'result', 'label': AppLocalizations.t('cat_results')},
+    {'id': 'other', 'label': AppLocalizations.t('cat_other')},
   ];
 
-  final List<Map<String, String>> _faqs = [
+  List<Map<String, String>> get _faqs => [
     {
-      'q': 'How can I book an appointment?',
-      'a':
-          'You can easily book an appointment by selecting the desired specialty from the home page, choosing your doctor, and setting an available time.',
+      'q': AppLocalizations.t('faq_q1'),
+      'a': AppLocalizations.t('faq_a1'),
     },
     {
-      'q': 'Can I cancel my appointment?',
-      'a':
-          'You can freely cancel unconfirmed appointments. However, frequent cancellations of confirmed appointments may result in a temporary block of your account.',
+      'q': AppLocalizations.t('faq_q2'),
+      'a': AppLocalizations.t('faq_a2'),
     },
     {
-      'q': 'Where can I see my results?',
-      'a':
-          'You can access all your past medical reports and AI summaries from the "My Results" tab.',
+      'q': AppLocalizations.t('faq_q3'),
+      'a': AppLocalizations.t('faq_a3'),
     },
     {
-      'q': 'How is the payment made?',
-      'a':
-          'We offer both online (card or Zain Cash) and in-clinic cash payment options.',
+      'q': AppLocalizations.t('faq_q4'),
+      'a': AppLocalizations.t('faq_a4'),
     },
   ];
 
@@ -108,16 +105,18 @@ class HelpScreenState extends State<HelpScreen> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
-            title: const Row(
+            title: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: AppColors.green500),
-                SizedBox(width: 8),
-                Text('Ticket Submitted'),
+                const Icon(Icons.check_circle_rounded, color: AppColors.green500),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(AppLocalizations.t('ticket_submitted_title')),
+                ),
               ],
             ),
-            content: const Text(
-              'Your complaint has been submitted successfully. We will review it and get back to you as soon as possible.',
-              style: TextStyle(color: AppColors.ink700),
+            content: Text(
+              AppLocalizations.t('complaint_success_msg'),
+              style: const TextStyle(color: AppColors.ink700),
             ),
             actions: [
               TextButton(
@@ -127,9 +126,9 @@ class HelpScreenState extends State<HelpScreen> {
                     _view = 'main';
                   });
                 },
-                child: const Text(
-                  'OK',
-                  style: TextStyle(
+                child: Text(
+                  AppLocalizations.t('ok'),
+                  style: const TextStyle(
                     color: AppColors.teal700,
                     fontWeight: FontWeight.bold,
                   ),
@@ -140,15 +139,13 @@ class HelpScreenState extends State<HelpScreen> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to submit ticket. Please try again.'),
-          ),
+          SnackBar(content: Text(AppLocalizations.t('complaint_failed'))),
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppLocalizations.t('error')}: $e')),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -165,7 +162,9 @@ class HelpScreenState extends State<HelpScreen> {
       body: Column(
         children: [
           TopBar(
-            title: _view == 'form' ? 'New complaint' : 'Help center',
+            title: _view == 'form'
+                ? AppLocalizations.t('new_complaint_title')
+                : AppLocalizations.t('help_center_title'),
             onBack: () {
               if (!closeForm()) widget.onBack();
             },
@@ -197,22 +196,22 @@ class HelpScreenState extends State<HelpScreen> {
                             ),
                           ),
                           const SizedBox(width: 14),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Contact Us / Submit Complaint',
-                                  style: TextStyle(
+                                  AppLocalizations.t('submit_complaint_title'),
+                                  style: const TextStyle(
                                     color: AppColors.ink900,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
-                                SizedBox(height: 3),
+                                const SizedBox(height: 3),
                                 Text(
-                                  'Send your issues directly to us.',
-                                  style: TextStyle(
+                                  AppLocalizations.t('submit_complaint_sub'),
+                                  style: const TextStyle(
                                     color: AppColors.ink500,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -233,9 +232,9 @@ class HelpScreenState extends State<HelpScreen> {
                   const SizedBox(height: 20),
 
                   // FAQ Title
-                  const Text(
-                    'FREQUENTLY ASKED QUESTIONS',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.t('faqs'),
+                    style: const TextStyle(
                       color: AppColors.ink500,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -317,9 +316,9 @@ class HelpScreenState extends State<HelpScreen> {
                   const SizedBox(height: 20),
 
                   // About Us Section
-                  const Text(
-                    'ABOUT US',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.t('about_us_label'),
+                    style: const TextStyle(
                       color: AppColors.ink500,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -349,9 +348,9 @@ class HelpScreenState extends State<HelpScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          'Tabeebi+ is a modern health platform that provides easy access to specialist doctors across Kirkuk. Our goal is to accelerate healthcare processes by digitizing communication between patients and doctors.',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.t('about_us_text'),
+                          style: const TextStyle(
                             color: AppColors.ink700,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -364,9 +363,9 @@ class HelpScreenState extends State<HelpScreen> {
                   const SizedBox(height: 20),
 
                   // Tickets Section
-                  const Text(
-                    'YOUR COMPLAINTS',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.t('your_tickets'),
+                    style: const TextStyle(
                       color: AppColors.ink500,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -389,12 +388,12 @@ class HelpScreenState extends State<HelpScreen> {
                       }
                       final tickets = snapshot.data ?? [];
                       if (tickets.isEmpty) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Center(
                             child: Text(
-                              'You have no complaints yet.',
-                              style: TextStyle(
+                              AppLocalizations.t('no_complaints_yet'),
+                              style: const TextStyle(
                                 color: AppColors.ink400,
                                 fontSize: 13,
                               ),
@@ -417,9 +416,9 @@ class HelpScreenState extends State<HelpScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Category',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.t('category'),
+                          style: const TextStyle(
                             color: AppColors.ink500,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -468,9 +467,9 @@ class HelpScreenState extends State<HelpScreen> {
                         const SizedBox(height: 18),
 
                         // Subject Input
-                        const Text(
-                          'Subject',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.t('subject_placeholder'),
+                          style: const TextStyle(
                             color: AppColors.ink500,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -494,11 +493,15 @@ class HelpScreenState extends State<HelpScreen> {
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
-                            decoration: const InputDecoration(
-                              hintText: 'Enter ticket subject',
-                              hintStyle: TextStyle(color: AppColors.ink400),
+                            decoration: InputDecoration(
+                              hintText: AppLocalizations.t(
+                                'enter_ticket_subject',
+                              ),
+                              hintStyle: const TextStyle(
+                                color: AppColors.ink400,
+                              ),
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(
+                              contentPadding: const EdgeInsets.symmetric(
                                 vertical: 14,
                               ),
                             ),
@@ -507,9 +510,9 @@ class HelpScreenState extends State<HelpScreen> {
                         const SizedBox(height: 18),
 
                         // Message Input
-                        const Text(
-                          'Describe your issue...',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.t('message_placeholder'),
+                          style: const TextStyle(
                             color: AppColors.ink500,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -535,11 +538,15 @@ class HelpScreenState extends State<HelpScreen> {
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
-                            decoration: const InputDecoration(
-                              hintText: 'Enter your message',
-                              hintStyle: TextStyle(color: AppColors.ink400),
+                            decoration: InputDecoration(
+                              hintText: AppLocalizations.t(
+                                'enter_your_message',
+                              ),
+                              hintStyle: const TextStyle(
+                                color: AppColors.ink400,
+                              ),
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(
+                              contentPadding: const EdgeInsets.symmetric(
                                 vertical: 14,
                               ),
                             ),
@@ -569,9 +576,9 @@ class HelpScreenState extends State<HelpScreen> {
                                       strokeWidth: 2.5,
                                     ),
                                   )
-                                : const Text(
-                                    'Submit complaint',
-                                    style: TextStyle(
+                                : Text(
+                                    AppLocalizations.t('submit_ticket'),
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w900,

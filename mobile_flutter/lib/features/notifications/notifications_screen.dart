@@ -36,11 +36,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (d == null) return dateStr;
       final now = DateTime.now();
       final diff = now.difference(d);
-      if (diff.inMinutes < 1) return 'Just now';
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-      if (diff.inHours < 24) return '${diff.inHours}h ago';
-      if (diff.inDays == 1) return 'Yesterday';
-      if (diff.inDays < 7) return '${diff.inDays}d ago';
+      if (diff.inMinutes < 1) return AppLocalizations.t('just_now');
+      if (diff.inMinutes < 60) {
+        return AppLocalizations.t('minutes_ago', {'count': diff.inMinutes});
+      }
+      if (diff.inHours < 24) {
+        return AppLocalizations.t('hours_ago', {'count': diff.inHours});
+      }
+      if (diff.inDays == 1) return AppLocalizations.t('yesterday');
+      if (diff.inDays < 7) {
+        return AppLocalizations.t('days_ago', {'count': diff.inDays});
+      }
       return '${d.day}/${d.month}';
     } catch (_) {
       return dateStr;

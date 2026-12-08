@@ -74,14 +74,41 @@ class DoctorController extends Controller
     {
         $raw = $request->query('specialties', $request->query('specialty'));
 
+        $list = [];
         if (is_array($raw)) {
-            return array_values(array_filter($raw));
+            $list = array_values(array_filter($raw));
+        } elseif (is_string($raw) && trim($raw) !== '') {
+            $list = array_values(array_filter(array_map('trim', explode(',', $raw))));
         }
 
-        if (is_string($raw) && trim($raw) !== '') {
-            return array_values(array_filter(array_map('trim', explode(',', $raw))));
+        if (empty($list)) {
+            return [];
         }
 
-        return [];
+        // Türkçe karakterli / ASCII eşleştirme (örn. Genel Dis Hekimligi <-> Genel Diş Hekimliği)
+        $aliases = [
+            'Genel Dis Hekimligi'        => 'Genel Diş Hekimliği',
+            'Genel Diş Hekimliği'        => 'Genel Dis Hekimligi',
+            'Cerrahi Dis Hekimligi'      => 'Cerrahi Diş Hekimliği',
+            'Cerrahi Diş Hekimliği'      => 'Cerrahi Dis Hekimligi',
+            'Ic Hastaliklari (Dahiliye)' => 'İç Hastalıkları (Dahiliye)',
+            'İç Hastalıkları (Dahiliye)' => 'Ic Hastaliklari (Dahiliye)',
+            'Acil Tip'                   => 'Acil Tıp',
+            'Acil Tıp'                   => 'Acil Tip',
+            'Tibbi Laboratuvar'          => 'Tıbbi Laboratuvar',
+            'Tıbbi Laboratuvar'          => 'Tibbi Laboratuvar',
+            'Tibbi Analiz'               => 'Tıbbi Analiz',
+            'Tıbbi Analiz'               => 'Tibbi Analiz',
+        ];
+
+        $expanded = [];
+        foreach ($list as $item) {
+            $expanded[] = $item;
+            if (isset($aliases[$item])) {
+                $expanded[] = $aliases[$item];
+            }
+        }
+
+        return array_values(array_unique($expanded));
     }
 }

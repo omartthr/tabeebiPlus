@@ -168,10 +168,42 @@ class AppointmentController extends Controller
 
         $validated = $request->validate([
             'status' => 'sometimes|string|in:pending,confirmed,completed,cancelled',
+            'date' => 'sometimes|date_format:Y-m-d',
+            'time' => 'sometimes|string|max:20',
             'notes' => 'sometimes|nullable|string',
             'rating' => 'sometimes|nullable|integer|min:1|max:5',
             'review' => 'sometimes|nullable|string|max:2000',
         ]);
+
+        $wantsReschedule =
+            array_key_exists('date', $validated) ||
+            array_key_exists('time', $validated);
+
+        if ($wantsReschedule) {
+            if (strtolower((string) $appointment->status) !== 'pending') {
+                return response()->json([
+                    'error' => 'Onaylanmış randevular üzerinde değişiklik yapılamaz.',
+                    'code' => 'RESCHEDULE_DENIED_CONFIRMED',
+                ], 422);
+            }
+
+            $targetDate = $validated['date'] ?? $appointment->date;
+            $targetTime = $validated['time'] ?? $appointment->time;
+
+            $conflict = Appointment::where('doctor_id', $appointment->doctor_id)
+                ->where('date', $targetDate)
+                ->where('time', $targetTime)
+                ->where('status', '!=', 'cancelled')
+                ->where('id', '!=', $appointment->id)
+                ->exists();
+
+            if ($conflict) {
+                return response()->json([
+                    'error' => 'Seçilen tarih ve saat dolu.',
+                    'code' => 'SLOT_ALREADY_BOOKED',
+                ], 422);
+            }
+        }
 
         // Sadece izin verilen alanlar guncellenebilir
         $appointment->update($validated);

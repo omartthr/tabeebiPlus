@@ -3,6 +3,7 @@ import '../../shared/widgets/liquid_glass_surface.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/tabeebi_date_utils.dart';
 import '../../data/models/tabeebi_models.dart';
@@ -31,14 +32,14 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
   Map<String, dynamic>? schedule;
   bool scheduleLoading = true;
 
-  static const _days = [
-    ('mon', 'Monday'),
-    ('tue', 'Tuesday'),
-    ('wed', 'Wednesday'),
-    ('thu', 'Thursday'),
-    ('fri', 'Friday'),
-    ('sat', 'Saturday'),
-    ('sun', 'Sunday'),
+  static const _dayKeys = [
+    ('mon', 'day_mon'),
+    ('tue', 'day_tue'),
+    ('wed', 'day_wed'),
+    ('thu', 'day_thu'),
+    ('fri', 'day_fri'),
+    ('sat', 'day_sat'),
+    ('sun', 'day_sun'),
   ];
 
   @override
@@ -58,17 +59,54 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
   }
 
   String _hoursText(String dayKey) {
+    final closed = AppLocalizations.t('hours_closed');
     if (scheduleLoading) return '...';
-    if (schedule == null || schedule![dayKey] == null) return 'Closed';
+    if (schedule == null || schedule![dayKey] == null) return closed;
     final d = schedule![dayKey] as Map?;
-    if (d == null) return 'Closed';
+    if (d == null) return closed;
     final isOpen = d['isOpen'] == true || d['isOpen'] == 1;
-    if (!isOpen) return 'Closed';
+    if (!isOpen) return closed;
     final slots = d['slots'];
-    if (slots is! List || slots.isEmpty) return 'Closed';
+    if (slots is! List || slots.isEmpty) return closed;
     final first = slots.first.toString();
     final last = slots.last.toString();
     return '$first – $last';
+  }
+
+  Future<void> _openLocationOnMaps(double lat, double lng) async {
+    final label = Uri.encodeComponent(widget.doctor.name);
+    final candidates = <({Uri uri, LaunchMode mode})>[
+      (
+        uri: Uri.parse('geo:$lat,$lng?q=$lat,$lng($label)'),
+        mode: LaunchMode.externalApplication,
+      ),
+      (
+        uri: Uri.parse(
+          'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
+        ),
+        mode: LaunchMode.externalApplication,
+      ),
+      (
+        uri: Uri.parse(
+          'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
+        ),
+        mode: LaunchMode.platformDefault,
+      ),
+    ];
+
+    for (final candidate in candidates) {
+      try {
+        final launched = await launchUrl(candidate.uri, mode: candidate.mode);
+        if (launched) return;
+      } catch (_) {
+        // Try the next URI / launch mode fallback.
+      }
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.t('maps_open_failed'))),
+    );
   }
 
   @override
@@ -76,7 +114,10 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
     return Scaffold(
       body: Column(
         children: [
-          TopBar(title: 'Doctor profile', onBack: widget.onBack),
+          TopBar(
+            title: AppLocalizations.t('doctor_profile_title'),
+            onBack: widget.onBack,
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -165,9 +206,9 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 4),
-                                      const Text(
-                                        'Today',
-                                        style: TextStyle(
+                                      Text(
+                                        AppLocalizations.t('today_badge'),
+                                        style: const TextStyle(
                                           color: AppColors.ink700,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
@@ -195,7 +236,9 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                     ),
                     _InfoChip(
                       icon: Icons.watch_later_outlined,
-                      label: '${widget.doctor.exp} experience',
+                      label: AppLocalizations.formatExperience(
+                        widget.doctor.exp,
+                      ),
                     ),
                   ],
                 ),
@@ -204,14 +247,11 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                 if (widget.doctor.locationLat != null &&
                     widget.doctor.locationLng != null) ...[
                   GestureDetector(
-                    onTap: () async {
-                      final url =
-                          'https://www.google.com/maps/search/?api=1&query=${widget.doctor.locationLat},${widget.doctor.locationLng}';
-                      final uri = Uri.parse(url);
-                      if (await canLaunchUrl(uri)) {
-                        launchUrl(uri, mode: LaunchMode.externalApplication);
-                      }
-                    },
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _openLocationOnMaps(
+                      widget.doctor.locationLat!,
+                      widget.doctor.locationLng!,
+                    ),
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: AppCardStyle.decoration(radius: 26),
@@ -237,7 +277,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                 ),
                                 Text(
                                   widget.doctor.locationAddress ??
-                                      'Tap to view on maps',
+                                      AppLocalizations.t('tap_to_view_maps'),
                                   style: const TextStyle(
                                     color: AppColors.ink500,
                                     fontSize: 12,
@@ -285,9 +325,9 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                   const SizedBox(height: 18),
                 ],
                 // Working hours
-                const Text(
-                  'WORKING HOURS',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.t('working_hours'),
+                  style: const TextStyle(
                     color: AppColors.ink500,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -298,10 +338,11 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                 Container(
                   decoration: AppCardStyle.decoration(radius: 26),
                   child: Column(
-                    children: _days.map((d) {
+                    children: _dayKeys.map((d) {
                       final hoursText = _hoursText(d.$1);
-                      final isClosed = hoursText == 'Closed';
-                      final isLast = d == _days.last;
+                      final isClosed =
+                          hoursText == AppLocalizations.t('hours_closed');
+                      final isLast = d == _dayKeys.last;
                       return Column(
                         children: [
                           Padding(
@@ -313,7 +354,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    d.$2,
+                                    AppLocalizations.t(d.$2),
                                     style: const TextStyle(
                                       color: AppColors.ink700,
                                       fontWeight: FontWeight.w700,
@@ -374,10 +415,10 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'CONSULTATION',
+                        Text(
+                          AppLocalizations.t('consultation_label'),
                           maxLines: 1,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.ink500,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -410,11 +451,11 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                           boxShadow: AppShadows.button,
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
-                          'Book appointment',
+                        child: Text(
+                          AppLocalizations.t('book_appointment_btn'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,

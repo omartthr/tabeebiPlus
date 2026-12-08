@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/tabeebi_models.dart';
 import '../../data/repositories/tabeebi_repository.dart';
@@ -42,7 +43,10 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
       body: Column(
         children: [
           TopBar(
-            title: widget.specialty.name,
+            title: AppLocalizations.specialtyLabel(
+              widget.specialty.id,
+              widget.specialty.name,
+            ),
             onBack: widget.onBack,
             trailing: _SortButton(onTap: _chooseSort),
           ),
@@ -53,22 +57,22 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               children: [
                 _FilterPill(
-                  label: 'All doctors',
+                  label: AppLocalizations.t('all_doctors'),
                   active: filter == 'all',
                   onTap: () => setState(() => filter = 'all'),
                 ),
                 _FilterPill(
-                  label: 'Available today',
+                  label: AppLocalizations.t('available_today'),
                   active: filter == 'today',
                   onTap: () => setState(() => filter = 'today'),
                 ),
                 _FilterPill(
-                  label: 'Top rated',
+                  label: AppLocalizations.t('top_rated'),
                   active: filter == 'top',
                   onTap: () => setState(() => filter = 'top'),
                 ),
                 _FilterPill(
-                  label: 'Nearby',
+                  label: AppLocalizations.t('nearby'),
                   active: filter == 'near',
                   onTap: () => setState(() => filter = 'near'),
                 ),
@@ -89,7 +93,9 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
                   children: [
                     Text(
-                      '${list.length} doctors available in Kerkuk',
+                      AppLocalizations.t('doctors_available_in', {
+                        'count': list.length,
+                      }),
                       style: const TextStyle(
                         color: AppColors.ink500,
                         fontSize: 13,
@@ -98,12 +104,12 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
                     ),
                     const SizedBox(height: 14),
                     if (list.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(40),
+                      Padding(
+                        padding: const EdgeInsets.all(40),
                         child: Center(
                           child: Text(
-                            'No registered doctors yet.',
-                            style: TextStyle(color: AppColors.ink500),
+                            AppLocalizations.t('no_registered_doctors'),
+                            style: const TextStyle(color: AppColors.ink500),
                           ),
                         ),
                       ),
@@ -153,7 +159,7 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('Default'),
+              title: Text(AppLocalizations.t('sort_default')),
               onTap: () => Navigator.pop(context, 'none'),
             ),
             ListTile(

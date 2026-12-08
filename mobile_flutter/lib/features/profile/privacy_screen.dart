@@ -123,9 +123,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                 const SizedBox(height: 20),
 
                 // Legal section
-                const Text(
-                  'LEGAL',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.t('legal_section'),
+                  style: const TextStyle(
                     color: AppColors.ink500,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -139,13 +139,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     children: [
                       _LegalTile(
                         icon: Icons.article_outlined,
-                        label: 'Terms of service',
+                        label: AppLocalizations.t('terms_of_service'),
                         onTap: () {},
                       ),
                       const Divider(height: 1, color: AppColors.ink100),
                       _LegalTile(
                         icon: Icons.lock_outline_rounded,
-                        label: 'Privacy policy',
+                        label: AppLocalizations.t('privacy_policy'),
                         onTap: () {},
                       ),
                     ],
@@ -218,7 +218,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(AppLocalizations.t('delete_account')),
-        content: Text('${AppLocalizations.t('delete_warning')} Are you sure?'),
+        content: Text(
+          '${AppLocalizations.t('delete_warning')} ${AppLocalizations.t('are_you_sure')}',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

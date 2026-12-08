@@ -96,7 +96,7 @@ class _OtpScreenState extends State<OtpScreen> {
       seconds.value = 0;
       ErrorHandler.showError(
         context,
-        result.error ?? 'WhatsApp code could not be sent. Try again.',
+        result.error ?? AppLocalizations.t('otp_send_failed'),
       );
       return;
     }
@@ -237,7 +237,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         child: errorTick > 0 && !submitting
                             ? Text(
                                 errorMessage ??
-                                    'The code is incorrect. Try again.',
+                                    AppLocalizations.t('otp_invalid'),
                                 key: const ValueKey('otp-error'),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
@@ -346,10 +346,10 @@ class _VerificationIntroCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: compact ? 6 : 9),
-          const Text(
-            'We sent a 4-digit code to your phone.',
+          Text(
+            AppLocalizations.t('otp_sent_phone'),
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.ink500,
               fontSize: 14,
               height: 1.45,

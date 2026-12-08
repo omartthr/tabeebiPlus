@@ -4,7 +4,9 @@ import '../../shared/widgets/liquid_glass_surface.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/tabeebi_date_utils.dart';
 import '../../data/repositories/tabeebi_repository.dart';
 
 class ResultsScreen extends StatefulWidget {
@@ -36,27 +38,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   String _formatDate(String d) {
-    if (d.isEmpty) return '-';
-    try {
-      final date = DateTime.parse(d);
-      final months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } catch (_) {
-      return d;
-    }
+    return formatLocalizedResultDate(d);
   }
 
   @override
@@ -81,9 +63,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 118),
                 children: [
-                  const Text(
-                    'My results',
-                    style: TextStyle(
+                  Text(
+                    AppLocalizations.t('my_results_title'),
+                    style: const TextStyle(
                       color: AppColors.ink900,
                       fontSize: 28,
                       fontWeight: FontWeight.w900,
@@ -91,7 +73,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${results.length} reports available',
+                    AppLocalizations.t('reports_available', {
+                      'count': results.length,
+                    }),
                     style: const TextStyle(
                       color: AppColors.ink500,
                       fontSize: 13,
@@ -125,19 +109,19 @@ class _ResultsScreenState extends State<ResultsScreen> {
                               ),
                             ),
                             const SizedBox(height: 14),
-                            const Text(
-                              'No reports yet',
-                              style: TextStyle(
+                            Text(
+                              AppLocalizations.t('no_reports_title'),
+                              style: const TextStyle(
                                 color: AppColors.ink900,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Your medical reports will appear here after appointments.',
+                            Text(
+                              AppLocalizations.t('no_reports_sub'),
                               textAlign: TextAlign.center,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: AppColors.ink400,
                                 fontSize: 13,
                               ),
@@ -288,15 +272,20 @@ class _ResultCard extends StatelessWidget {
                     ),
                   ],
                   GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: result.pdfUrl == null
                         ? null
                         : () async {
                             final uri = Uri.parse(result.pdfUrl!);
-                            if (await canLaunchUrl(uri)) {
-                              launchUrl(
-                                uri,
-                                mode: LaunchMode.externalApplication,
-                              );
+                            for (final mode in [
+                              LaunchMode.externalApplication,
+                              LaunchMode.platformDefault,
+                            ]) {
+                              try {
+                                if (await launchUrl(uri, mode: mode)) return;
+                              } catch (_) {
+                                // Try fallback launch mode.
+                              }
                             }
                           },
                     child: Container(
@@ -324,8 +313,8 @@ class _ResultCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             result.pdfUrl == null
-                                ? 'No report PDF available'
-                                : 'View report PDF',
+                                ? AppLocalizations.t('no_report_pdf')
+                                : AppLocalizations.t('view_report_pdf_btn'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,

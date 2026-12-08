@@ -184,7 +184,7 @@ void main() {
     expect(verifiedUser?.isRegistered, isTrue);
   });
 
-  testWidgets('CompleteProfileScreen saves first name, last name, and age', (
+  testWidgets('CompleteProfileScreen saves first name, last name, and calendar birth date age', (
     tester,
   ) async {
     UserData? completed;
@@ -199,12 +199,17 @@ void main() {
     );
 
     final fields = find.byType(TextField);
-    expect(fields, findsNWidgets(3));
+    expect(fields, findsNWidgets(2));
 
     await tester.enterText(fields.at(0), 'Efekan');
     await tester.enterText(fields.at(1), 'Celik');
-    await tester.enterText(fields.at(2), '21');
     await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('birth-date-field')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('cal-confirm-btn')));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
@@ -212,6 +217,7 @@ void main() {
     expect(completed?.firstName, 'Efekan');
     expect(completed?.lastName, 'Celik');
     expect(completed?.name, 'Efekan Celik');
-    expect(completed?.age, 21);
+    expect(completed?.age, isNotNull);
+    expect(completed!.age!, greaterThanOrEqualTo(1));
   });
 }

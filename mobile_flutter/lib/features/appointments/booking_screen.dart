@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass_surface.dart';
 
 import '../../app/app_route.dart';
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/tabeebi_date_utils.dart';
 import '../../data/models/tabeebi_models.dart';
@@ -16,15 +17,19 @@ class BookingScreen extends StatefulWidget {
     required this.doctor,
     required this.repository,
     this.patientId,
+    this.rescheduleAppointment,
     required this.onBack,
     required this.onConfirmed,
+    this.onRescheduled,
   });
 
   final Doctor doctor;
   final TabeebiRepository repository;
   final String? patientId;
+  final Appointment? rescheduleAppointment;
   final VoidCallback onBack;
   final ValueChanged<BookingDraft> onConfirmed;
+  final VoidCallback? onRescheduled;
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
@@ -34,10 +39,13 @@ class _BookingScreenState extends State<BookingScreen> {
   late Day day = generateDays().first;
   String payment = 'Card';
   bool loadingSlots = false;
+  bool submitting = false;
   List<String> hourBlocks = [];
   Set<String> bookedTimes = {};
   String? selectedHour;
   String? time;
+
+  bool get _isReschedule => widget.rescheduleAppointment != null;
 
   @override
   void initState() {
@@ -138,7 +146,7 @@ class _BookingScreenState extends State<BookingScreen> {
     final tenMinSlots = selectedHour == null
         ? const <String>[]
         : _gen10MinSlots(selectedHour!);
-    final canBook = time != null;
+    final canBook = time != null && !submitting;
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -146,14 +154,19 @@ class _BookingScreenState extends State<BookingScreen> {
         children: [
           Column(
             children: [
-              TopBar(title: 'Book appointment', onBack: widget.onBack),
+              TopBar(
+                title: _isReschedule
+                    ? AppLocalizations.t('reschedule')
+                    : AppLocalizations.t('book_appointment'),
+                onBack: widget.onBack,
+              ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 128),
                   children: [
                     _DoctorRecap(doctor: widget.doctor),
                     const SizedBox(height: 20),
-                    const _SectionLabel('CHOOSE DAY'),
+                    _SectionLabel(AppLocalizations.t('choose_day').toUpperCase()),
                     const SizedBox(height: 10),
                     SizedBox(
                       height: 84,
@@ -175,7 +188,9 @@ class _BookingScreenState extends State<BookingScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const _SectionLabel('AVAILABLE TIME'),
+                    _SectionLabel(
+                      AppLocalizations.t('available_time').toUpperCase(),
+                    ),
                     const SizedBox(height: 10),
                     if (loadingSlots)
                       const Padding(
@@ -187,7 +202,7 @@ class _BookingScreenState extends State<BookingScreen> {
                         ),
                       )
                     else if (hourBlocks.isEmpty)
-                      const _EmptyState('No slots available for this day.')
+                      _EmptyState(AppLocalizations.t('no_available_slots'))
                     else
                       Wrap(
                         spacing: 8,
@@ -207,7 +222,11 @@ class _BookingScreenState extends State<BookingScreen> {
                       ),
                     if (selectedHour != null) ...[
                       const SizedBox(height: 20),
-                      _SectionLabel('$selectedHour - SELECT TIME'),
+                      _SectionLabel(
+                        AppLocalizations.t('select_time_with_hour', {
+                          'hour': selectedHour,
+                        }),
+                      ),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -223,30 +242,34 @@ class _BookingScreenState extends State<BookingScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      const _Legend(),
+                      _Legend(),
                     ],
-                    const SizedBox(height: 20),
-                    const _SectionLabel('PAYMENT METHOD'),
-                    const SizedBox(height: 10),
-                    Column(
-                      children: [
-                        _PaymentOption(
-                          title: 'Pay online',
-                          subtitle: 'Reserve now with card payment',
-                          icon: Icons.credit_card_outlined,
-                          selected: payment == 'Card',
-                          onTap: () => setState(() => payment = 'Card'),
-                        ),
-                        const SizedBox(height: 10),
-                        _PaymentOption(
-                          title: 'Pay at clinic',
-                          subtitle: 'Pay when you arrive',
-                          icon: Icons.account_balance_wallet_outlined,
-                          selected: payment == 'Cash',
-                          onTap: () => setState(() => payment = 'Cash'),
-                        ),
-                      ],
-                    ),
+                    if (!_isReschedule) ...[
+                      const SizedBox(height: 20),
+                      _SectionLabel(
+                        AppLocalizations.t('payment_method').toUpperCase(),
+                      ),
+                      const SizedBox(height: 10),
+                      Column(
+                        children: [
+                          _PaymentOption(
+                            title: AppLocalizations.t('pay_online'),
+                            subtitle: AppLocalizations.t('pay_online_short'),
+                            icon: Icons.credit_card_outlined,
+                            selected: payment == 'Card',
+                            onTap: () => setState(() => payment = 'Card'),
+                          ),
+                          const SizedBox(height: 10),
+                          _PaymentOption(
+                            title: AppLocalizations.t('pay_clinic'),
+                            subtitle: AppLocalizations.t('pay_clinic_short'),
+                            icon: Icons.account_balance_wallet_outlined,
+                            selected: payment == 'Cash',
+                            onTap: () => setState(() => payment = 'Cash'),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     _SummaryCard(price: widget.doctor.price),
                   ],
@@ -259,6 +282,9 @@ class _BookingScreenState extends State<BookingScreen> {
             price: widget.doctor.price,
             time: time,
             enabled: canBook,
+            confirmLabel: _isReschedule
+                ? AppLocalizations.t('save_changes')
+                : AppLocalizations.t('confirm_booking'),
             onConfirm: _confirm,
           ),
         ],
@@ -267,7 +293,41 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   Future<void> _confirm() async {
-    if (time == null) return;
+    if (time == null || submitting) return;
+    setState(() => submitting = true);
+
+    if (_isReschedule) {
+      final result = await widget.repository.rescheduleAppointment(
+        appointment: widget.rescheduleAppointment!,
+        newDate: day.key,
+        newTime: time!,
+        patientId: widget.patientId,
+      );
+      if (!mounted) return;
+      setState(() => submitting = false);
+      if (result.error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.error!),
+            backgroundColor: AppColors.red500,
+          ),
+        );
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.t('reschedule_success')),
+          backgroundColor: AppColors.teal800,
+        ),
+      );
+      if (widget.onRescheduled != null) {
+        widget.onRescheduled!();
+      } else {
+        widget.onBack();
+      }
+      return;
+    }
+
     final result = await widget.repository.createAppointment({
       'doctor_id': widget.doctor.id,
       'patient_id': widget.patientId,
@@ -278,10 +338,13 @@ class _BookingScreenState extends State<BookingScreen> {
       'price': widget.doctor.price,
     });
     if (!mounted) return;
+    setState(() => submitting = false);
     if (result.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Booking failed: ${result.error}'),
+          content: Text(
+            AppLocalizations.t('booking_failed', {'error': result.error}),
+          ),
           backgroundColor: AppColors.red500,
         ),
       );
@@ -420,7 +483,7 @@ class _DayButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              day.day.toUpperCase(),
+              localizedWeekdayShort(day.day).toUpperCase(),
               style: TextStyle(
                 color: active ? AppColors.ink900 : AppColors.ink500,
                 fontSize: 11,
@@ -431,7 +494,7 @@ class _DayButton extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               '${day.num}',
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppColors.ink900,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
@@ -439,7 +502,7 @@ class _DayButton extends StatelessWidget {
               ),
             ),
             Text(
-              day.month,
+              localizedMonthShort(day.month),
               style: TextStyle(
                 color: active ? AppColors.ink700 : AppColors.ink500,
                 fontSize: 10,
@@ -598,17 +661,23 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        _LegendItem(color: AppColors.ink700, label: 'Selected'),
-        SizedBox(width: 14),
+        _LegendItem(
+          color: AppColors.ink700,
+          label: AppLocalizations.t('legend_selected'),
+        ),
+        const SizedBox(width: 14),
         _LegendItem(
           color: AppColors.surface,
-          label: 'Available',
+          label: AppLocalizations.t('legend_available'),
           bordered: true,
         ),
-        SizedBox(width: 14),
-        _LegendItem(color: AppColors.ink200, label: 'Unavailable'),
+        const SizedBox(width: 14),
+        _LegendItem(
+          color: AppColors.ink200,
+          label: AppLocalizations.t('legend_unavailable'),
+        ),
       ],
     );
   }
@@ -767,11 +836,18 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionLabel('SUMMARY'),
+          _SectionLabel(AppLocalizations.t('summary')),
           const SizedBox(height: 10),
-          _SummaryRow(label: 'Consultation', value: 'IQD ${iqd(price)}'),
+          _SummaryRow(
+            label: AppLocalizations.t('consultation'),
+            value: 'IQD ${iqd(price)}',
+          ),
           const SizedBox(height: 10),
-          _SummaryRow(label: 'Total', value: 'IQD ${iqd(price)}', strong: true),
+          _SummaryRow(
+            label: AppLocalizations.t('total'),
+            value: 'IQD ${iqd(price)}',
+            strong: true,
+          ),
         ],
       ),
     );
@@ -821,6 +897,7 @@ class _FooterBar extends StatelessWidget {
     required this.price,
     required this.time,
     required this.enabled,
+    required this.confirmLabel,
     required this.onConfirm,
   });
 
@@ -828,6 +905,7 @@ class _FooterBar extends StatelessWidget {
   final int price;
   final String? time;
   final bool enabled;
+  final String confirmLabel;
   final VoidCallback onConfirm;
 
   @override
@@ -865,11 +943,11 @@ class _FooterBar extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'CONSULTATION',
+                        Text(
+                          AppLocalizations.t('consultation_label'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.ink500,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -903,11 +981,11 @@ class _FooterBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: enabled ? AppShadows.button : null,
                         ),
-                        child: const Text(
-                          'Confirm booking',
+                        child: Text(
+                          confirmLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,

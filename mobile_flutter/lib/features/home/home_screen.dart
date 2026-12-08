@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass_surface.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/tabeebi_date_utils.dart';
 import '../../data/models/tabeebi_models.dart';
 import '../../data/repositories/demo_data.dart';
 import '../../data/repositories/tabeebi_repository.dart';
@@ -82,6 +84,13 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return '${AppLocalizations.t('good_morning')},';
+    if (hour < 18) return '${AppLocalizations.t('good_afternoon')},';
+    return '${AppLocalizations.t('good_evening')},';
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -100,9 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Good morning,',
-                      style: TextStyle(
+                    Text(
+                      _greeting(),
+                      style: const TextStyle(
                         color: AppColors.ink500,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -140,10 +149,10 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 28),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Browse by specialty',
-                  style: TextStyle(
+                  AppLocalizations.t('browse_specialty'),
+                  style: const TextStyle(
                     color: AppColors.ink900,
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
@@ -151,7 +160,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Text(
-                '${specialties.length} areas',
+                AppLocalizations.t('areas_dynamic', {
+                  'count': specialties.length,
+                }),
                 style: const TextStyle(
                   color: AppColors.teal900,
                   fontSize: 14,
@@ -504,7 +515,7 @@ class _AiHeroCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const _AiHeroCopy(),
+                      _AiHeroCopy(),
                       const SizedBox(height: 10),
                       FilledButton.icon(
                         onPressed: onTap,
@@ -527,7 +538,7 @@ class _AiHeroCard extends StatelessWidget {
                           Icons.chat_bubble_outline_rounded,
                           size: 15,
                         ),
-                        label: const Text('Ask AI'),
+                        label: Text(AppLocalizations.t('ask_ai_btn')),
                       ),
                     ],
                   ),
@@ -546,14 +557,14 @@ class _AiHeroCopy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
+            const Padding(
               padding: EdgeInsets.only(top: 1),
               child: Icon(
                 Icons.auto_awesome_rounded,
@@ -562,11 +573,11 @@ class _AiHeroCopy extends StatelessWidget {
                 size: 16,
               ),
             ),
-            SizedBox(width: 6),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'AI Health Assistant',
-                style: TextStyle(
+                AppLocalizations.t('ai_health_assistant'),
+                style: const TextStyle(
                   color: Colors.white,
                   shadows: [
                     Shadow(
@@ -583,10 +594,10 @@ class _AiHeroCopy extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
-          'Ask about symptoms, appointments, and next steps.',
-          style: TextStyle(
+          AppLocalizations.t('ai_hero_subtitle'),
+          style: const TextStyle(
             color: Color(0xF2FFFFFF),
             shadows: [
               Shadow(
@@ -621,7 +632,7 @@ class _UpcomingAppointmentCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: AppCardStyle.decoration(radius: 26),
       child: appointment == null
-          ? const _NoUpcomingAppointment()
+          ? _NoUpcomingAppointment()
           : _AppointmentSummary(appointment: appointment!),
     );
   }
@@ -632,26 +643,30 @@ class _NoUpcomingAppointment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.calendar_month_rounded, color: AppColors.amber500, size: 30),
-        SizedBox(height: 10),
+        const Icon(
+          Icons.calendar_month_rounded,
+          color: AppColors.amber500,
+          size: 30,
+        ),
+        const SizedBox(height: 10),
         Text(
-          'Upcoming appointment',
+          AppLocalizations.t('upcoming_appointment_label'),
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: AppColors.ink500,
             fontSize: 11,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
           ),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Text(
-          'No upcoming appointments yet',
+          AppLocalizations.t('no_upcoming_appointments'),
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: AppColors.ink500,
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -674,10 +689,10 @@ class _AppointmentSummary extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'UPCOMING APPOINTMENT',
-                style: TextStyle(
+                AppLocalizations.t('upcoming_appt'),
+                style: const TextStyle(
                   color: AppColors.ink500,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -704,7 +719,7 @@ class _AppointmentSummary extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    appointment.date,
+                    formatLocalizedDate(appointment.date),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -762,7 +777,9 @@ class _AppointmentSummary extends StatelessWidget {
                       ),
                       _AppointmentMeta(
                         icon: Icons.location_on_rounded,
-                        label: appointment.clinic ?? 'Clinic',
+                        label:
+                            appointment.clinic ??
+                            AppLocalizations.t('clinic_default'),
                       ),
                     ],
                   ),
@@ -891,7 +908,10 @@ class _SpecialtyCard extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          specialty.name,
+                          AppLocalizations.specialtyLabel(
+                            specialty.id,
+                            specialty.name,
+                          ),
                           maxLines: 1,
                           softWrap: false,
                           style: TextStyle(
@@ -924,7 +944,9 @@ class _SpecialtyCard extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            active ? 'Active' : 'Soon',
+                            active
+                                ? AppLocalizations.t('active_badge')
+                                : AppLocalizations.t('soon_badge'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -941,11 +963,11 @@ class _SpecialtyCard extends StatelessWidget {
                   ),
                   if (active) ...[
                     const SizedBox(height: 1),
-                    const Text(
-                      'Kerkuk',
+                    Text(
+                      AppLocalizations.t('city_kirkuk'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppColors.ink400,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,

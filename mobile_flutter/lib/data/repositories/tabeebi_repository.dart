@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/network/tabeebi_api_client.dart';
 import '../../core/utils/tabeebi_date_utils.dart';
 import '../models/tabeebi_models.dart';
@@ -67,6 +68,56 @@ class TabeebiRepository {
   Future<bool> cancelAppointment(String id) async {
     final result = await api.updateAppointment(id, {'status': 'cancelled'});
     return result.error == null;
+  }
+
+  Future<ApiResult<dynamic>> rescheduleAppointment({
+    required Appointment appointment,
+    required String newDate,
+    required String newTime,
+    String? patientId,
+  }) async {
+    if (appointment.status.toLowerCase() != 'pending') {
+      return ApiResult(
+        error: AppLocalizations.t('reschedule_denied_message'),
+        statusCode: 422,
+      );
+    }
+
+    final patched = await api.updateAppointment(appointment.id, {
+      'date': newDate,
+      'time': newTime,
+    });
+
+    if (patched.error != null) {
+      return patched;
+    }
+
+    // Verify backend actually persisted the updated date/time (handles
+    // older deployed servers before PATCH date/time support is live).
+    final data = patched.data;
+    final returnedDate = data is Map ? data['date']?.toString() : null;
+    final returnedTime = data is Map ? data['time']?.toString() : null;
+    if (returnedDate == newDate && returnedTime == newTime) {
+      return patched;
+    }
+
+    // Fallback: create replacement pending appointment, then cancel old one.
+    if (appointment.doctorId != null && appointment.doctorId!.isNotEmpty) {
+      final created = await api.createAppointment({
+        'doctor_id': appointment.doctorId,
+        'patient_id': patientId,
+        'date': newDate,
+        'time': newTime,
+        'payment': 'cash',
+        'status': 'pending',
+        'price': appointment.price ?? 0,
+      });
+      if (created.error != null) return created;
+      await api.updateAppointment(appointment.id, {'status': 'cancelled'});
+      return created;
+    }
+
+    return patched;
   }
 
   Future<bool> submitRating(String id, int rating, String? review) async {
@@ -200,7 +251,7 @@ class PatientCounts {
 }
 
 Doctor doctorFromJson(Map raw) {
-  final name = raw['name']?.toString() ?? 'Unknown';
+  final name = raw['name']?.toString() ?? AppLocalizations.t('unknown_doctor');
   return Doctor(
     id: raw['id']?.toString() ?? '',
     name: name,
@@ -224,7 +275,8 @@ Appointment appointmentFromJson(Map raw) {
   final doctor = raw['doctor'] is Map ? raw['doctor'] as Map : const {};
   final date = raw['date']?.toString() ?? '';
   final day = _firstDay(date);
-  final name = doctor['name']?.toString() ?? 'Unknown';
+  final name =
+      doctor['name']?.toString() ?? AppLocalizations.t('unknown_doctor');
   final time = raw['time']?.toString() ?? '';
   final status = raw['status']?.toString() ?? 'pending';
   final finalStatus =
@@ -254,7 +306,8 @@ PatientResultItem resultFromJson(Map raw) {
   return PatientResultItem(
     id: raw['id']?.toString() ?? '',
     date: raw['date']?.toString() ?? '',
-    doctorName: doctor['name']?.toString() ?? 'Unknown doctor',
+    doctorName:
+        doctor['name']?.toString() ?? AppLocalizations.t('unknown_doctor'),
     specialty: doctor['specialty']?.toString() ?? '-',
     aiSummary: raw['diagnosis']?.toString().isNotEmpty == true
         ? raw['diagnosis'].toString()

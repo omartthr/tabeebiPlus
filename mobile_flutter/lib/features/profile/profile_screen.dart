@@ -73,7 +73,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  String get displayName => _editedName ?? widget.user?.name ?? 'User';
+  String get displayName =>
+      _editedName ?? widget.user?.name ?? AppLocalizations.t('user_default');
   String get displayPhone {
     final raw = widget.user?.phone.trim() ?? '';
     if (raw.isEmpty) return '+964 750 123 4567';
@@ -355,8 +356,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 24),
               Center(
                 child: Text(
-                  'Tabeebi+ v1.0.0 - Kirkuk, Iraq',
-                  style: TextStyle(
+                  AppLocalizations.t('app_version_footer'),
+                  style: const TextStyle(
                     color: AppColors.ink400,
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -394,9 +395,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Select language',
-              style: TextStyle(
+            Text(
+              AppLocalizations.t('select_language'),
+              style: const TextStyle(
                 color: AppColors.ink900,
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
@@ -419,7 +420,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 subtitle: lang.$3
-                    ? const Text('RTL — right-to-left layout')
+                    ? Text(AppLocalizations.t('rtl_layout'))
                     : null,
                 onTap: () {
                   widget.onLanguageChanged(lang.$2);

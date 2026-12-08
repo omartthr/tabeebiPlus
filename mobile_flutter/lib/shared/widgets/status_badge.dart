@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 
 class StatusBadge extends StatelessWidget {
@@ -27,7 +28,7 @@ class StatusBadge extends StatelessWidget {
         ),
       ),
       child: Text(
-        normalized,
+        AppLocalizations.statusLabel(status),
         style: TextStyle(
           color: textColor,
           fontSize: 10,

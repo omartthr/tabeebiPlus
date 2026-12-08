@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'liquid_glass_surface.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/tabeebi_date_utils.dart';
 import '../../data/models/tabeebi_models.dart';
@@ -140,7 +141,7 @@ class DoctorCard extends StatelessWidget {
                         ),
                         if (doctor.today) ...[
                           const SizedBox(height: 8),
-                          const _AvailableTodayBadge(),
+                          _AvailableTodayBadge(),
                         ],
                       ],
                     ),
@@ -179,9 +180,9 @@ class _AvailableTodayBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          const Text(
-            'Available today',
-            style: TextStyle(
+          Text(
+            AppLocalizations.t('available_today'),
+            style: const TextStyle(
               color: AppColors.ink700,
               fontSize: 12,
               fontWeight: FontWeight.w700,

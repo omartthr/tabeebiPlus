@@ -192,11 +192,11 @@ class _LanguagePillState extends State<_LanguagePill> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(12, 4, 12, 10),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
                           child: Text(
-                            'Select language',
-                            style: TextStyle(
+                            AppLocalizations.t('select_language'),
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 17,
                               fontWeight: FontWeight.w900,
@@ -223,9 +223,11 @@ class _LanguagePillState extends State<_LanguagePill> {
                               ),
                             ),
                             subtitle: lang.$3
-                                ? const Text(
-                                    'RTL — right-to-left layout',
-                                    style: TextStyle(color: Color(0xCCFFFFFF)),
+                                ? Text(
+                                    AppLocalizations.t('rtl_layout'),
+                                    style: const TextStyle(
+                                      color: Color(0xCCFFFFFF),
+                                    ),
                                   )
                                 : null,
                             onTap: () {

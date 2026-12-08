@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass_surface.dart';
 
+import '../../core/localization/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../app/main_navigation_layout.dart';
 
@@ -12,10 +13,10 @@ class _Message {
   final String text;
 }
 
-const _suggestions = [
-  'What are common symptoms of diabetes?',
-  'How do I prepare for a dental appointment?',
-  'What vitamins should I take daily?',
+List<String> _localizedSuggestions() => [
+  AppLocalizations.t('ai_suggestion_1'),
+  AppLocalizations.t('ai_suggestion_2'),
+  AppLocalizations.t('ai_suggestion_3'),
 ];
 
 class AiChatScreen extends StatefulWidget {
@@ -64,11 +65,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (!mounted) return;
     setState(() {
       messages.add(
-        const _Message(
+        _Message(
           role: 'assistant',
-          text:
-              'Thank you for your question. Our AI assistant is currently being set up. '
-              'For medical advice, please consult a qualified doctor through the booking screen.',
+          text: AppLocalizations.t('ai_demo_reply'),
         ),
       );
       _sending = false;
@@ -78,6 +77,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Localizations.localeOf(context);
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -110,11 +110,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'AI Health Assistant',
+                        Text(
+                          AppLocalizations.t('ai_chat_title'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.ink900,
                             fontSize: 17,
                             fontWeight: FontWeight.w900,
@@ -123,7 +123,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          _sending ? 'Typing...' : 'Powered by Tabeebi AI',
+                          _sending
+                              ? AppLocalizations.t('ai_typing')
+                              : AppLocalizations.t('ai_powered_by'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -191,10 +193,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                 color: AppColors.ink900,
                                 fontSize: 14,
                               ),
-                              decoration: const InputDecoration(
-                                hintText: 'Ask about symptoms, medications...',
-                                hintStyle: TextStyle(color: AppColors.ink400),
-                                contentPadding: EdgeInsets.symmetric(
+                              decoration: InputDecoration(
+                                hintText: AppLocalizations.t('ai_input_hint'),
+                                hintStyle: const TextStyle(
+                                  color: AppColors.ink400,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 10,
                                 ),
@@ -281,26 +285,26 @@ class _EmptyState extends StatelessWidget {
             child: const _TabeebiIconMark(size: 42),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'How can I help?',
-            style: TextStyle(
+          Text(
+            AppLocalizations.t('ai_empty_heading'),
+            style: const TextStyle(
               color: AppColors.ink900,
               fontSize: 18,
               fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Ask me about symptoms, medications,\nor general health questions.',
+          Text(
+            AppLocalizations.t('ai_empty_body'),
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: AppColors.ink500,
               fontSize: 13,
               height: 1.45,
             ),
           ),
           const SizedBox(height: 20),
-          for (final s in _suggestions)
+          for (final s in _localizedSuggestions())
             GestureDetector(
               onTap: () => onSuggestion(s),
               child: Container(
