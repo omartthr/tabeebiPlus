@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Doctor;
 use App\Models\DoctorRegistration;
 use App\Models\PhoneOtp;
+use App\Services\DoctorWhatsAppService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -192,5 +193,56 @@ class DoctorOtpRegistrationTest extends TestCase
             'phone' => $activePhone,
             'purpose' => 'register',
         ])->assertStatus(409);
+    }
+
+    public function test_approval_sends_whatsapp_notification_once(): void
+    {
+        $sent = [];
+        $this->app->instance(DoctorWhatsAppService::class, new class($sent) extends DoctorWhatsAppService {
+            public function __construct(private array &$sent) {}
+
+            public function sendRegistrationNotification(string $phone, string $name, string $type): bool
+            {
+                $this->sent[] = ['phone' => $phone, 'name' => $name, 'type' => $type];
+                return true;
+            }
+        });
+
+        // 1. DB'de manuel approved yapılan doktor için sync-approved komutu 1 kez mesaj göndermeli
+        $reg = DoctorRegistration::create([
+            'phone' => '905378569450',
+            'name' => 'Efekan',
+            'surname' => 'Celik',
+            'specialty' => 'Genel Diş Hekimliği',
+            'status' => 'pending',
+        ]);
+        DoctorRegistration::where('id', $reg->id)->update(['status' => 'approved', 'doctors_id' => null]);
+
+        $this->artisan('doctors:sync-approved')->assertSuccessful();
+        $this->artisan('doctors:sync-approved')->assertSuccessful(); // 2. kez çalıştırınca tekrar mesaj atmamalı
+
+        $reg->refresh();
+        $this->assertNotNull($reg->doctors_id);
+        $this->assertCount(1, $sent);
+        $this->assertSame('905378569450', $sent[0]['phone']);
+        $this->assertSame('approved', $sent[0]['type']);
+
+        // 2. doctors:approve {phone} komutu ile onaylama da 1 kez mesaj göndermeli
+        $reg2 = DoctorRegistration::create([
+            'phone' => '905378569451',
+            'name' => 'Ahmet',
+            'surname' => 'Yilmaz',
+            'specialty' => 'Ortodonti',
+            'status' => 'pending',
+        ]);
+
+        $this->artisan('doctors:approve', ['phone' => '+905378569451'])->assertSuccessful();
+
+        $reg2->refresh();
+        $this->assertSame('approved', $reg2->status);
+        $this->assertNotNull($reg2->doctors_id);
+        $this->assertCount(2, $sent);
+        $this->assertSame('905378569451', $sent[1]['phone']);
+        $this->assertSame('approved', $sent[1]['type']);
     }
 }

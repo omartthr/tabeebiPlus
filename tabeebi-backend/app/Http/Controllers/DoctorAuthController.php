@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Doctor;
 use App\Models\DoctorRegistration;
 use App\Models\PhoneOtp;
+use App\Services\DoctorWhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -213,7 +214,7 @@ class DoctorAuthController extends Controller
         ]);
 
         // Başvuru alındı WhatsApp bildirimi (arka planda)
-        $this->sendRegistrationWhatsApp($phone, $request->name, 'received');
+        app(DoctorWhatsAppService::class)->sendRegistrationNotification($phone, $request->name, 'received');
 
         $token = $doctor->createToken('doctor_panel')->plainTextToken;
 
@@ -221,30 +222,5 @@ class DoctorAuthController extends Controller
             'id'    => $doctor->id,
             'token' => $token,
         ], 201);
-    }
-
-    // ─── Yardımcı: kayıt WhatsApp bildirimi ──────────────────────────────────
-    private function sendRegistrationWhatsApp(string $phone, string $name, string $type): void
-    {
-        try {
-            $sid   = env('TWILIO_SID');
-            $token = env('TWILIO_AUTH_TOKEN');
-            $from  = env('TWILIO_WHATSAPP_NUMBER');
-
-            if (!$sid || !$token || !$from) return;
-
-            $messages = [
-                'received' => "Merhaba Dr. {$name}! 👨‍⚕️\n\nTabeebi+ doktor başvurunuz alındı. Ekibimiz bilgilerinizi incelediğinde size bildirim göndereceğiz.\n\n— Tabeebi+ Ekibi",
-                'approved' => "Tebrikler Dr. {$name}! 🎉\n\nTabeebi+ doktor paneliniz onaylandı. Artık giriş yapabilirsiniz.",
-            ];
-
-            $twilio = new \Twilio\Rest\Client($sid, $token);
-            $twilio->messages->create("whatsapp:+{$phone}", [
-                'from' => $from,
-                'body' => $messages[$type] ?? "Tabeebi+ başvurunuz güncellendi.",
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Doctor Registration WhatsApp Error: ' . $e->getMessage());
-        }
     }
 }

@@ -1,6 +1,12 @@
 <template>
   <template v-if="isAuthRoute">
-    <router-view :key="route.path" />
+    <liquid-glass class="auth-shell" :backdrop="glassBackdrop" dim=".08">
+      <router-view v-slot="{ Component, route: currentRoute }">
+        <Transition name="auth-page-fade" mode="out-in">
+          <component :is="Component" :key="currentRoute.path" />
+        </Transition>
+      </router-view>
+    </liquid-glass>
   </template>
   <template v-else>
     <liquid-glass class="app" :backdrop="glassBackdrop" dim=".08">

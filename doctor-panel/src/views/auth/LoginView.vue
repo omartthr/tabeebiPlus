@@ -1,6 +1,6 @@
 <template>
   <div class="auth-page">
-    <div class="auth-card">
+    <div glass class="auth-card">
       <div class="auth-logo">
         <div class="auth-logo-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -18,51 +18,50 @@
       <div v-if="registeredNotice" class="auth-success">{{ registeredNotice }}</div>
       <div v-if="error" class="auth-error">{{ error }}</div>
 
-      <!-- Phone step -->
-      <div v-if="step === 'phone'" class="fade-up">
-        <div class="auth-title">Doktor Girişi</div>
-        <div class="auth-sub" style="margin-bottom:24px">WhatsApp numaranıza doğrulama kodu göndereceğiz.</div>
-        <div class="field">
-          <label>Telefon Numarası</label>
-          <div class="phone-wrap">
-            <select class="phone-prefix-select" v-model="countryCode">
-              <option value="964">🇮🇶 +964</option>
-              <option value="90">🇹🇷 +90</option>
-            </select>
-          <input class="phone-input" :placeholder="countryCode === '90' ? '532 123 4567' : '750 123 4567'"
-              v-model="phone" @keydown.enter="sendOtp" maxlength="13" inputmode="tel" autocomplete="tel-national" />
+      <Transition name="auth-step" mode="out-in">
+        <!-- Phone step -->
+        <div v-if="step === 'phone'" key="phone" class="auth-step-body">
+          <div class="auth-title">Doktor Girişi</div>
+          <div class="auth-sub" style="margin-bottom:24px">WhatsApp numaranıza doğrulama kodu göndereceğiz.</div>
+          <div class="field">
+            <label>Telefon Numarası</label>
+            <div class="phone-wrap">
+              <GlassSelect v-model="countryCode" :options="COUNTRY_OPTIONS" compact />
+              <input class="phone-input" :placeholder="countryCode === '90' ? '532 123 4567' : '750 123 4567'"
+                v-model="phone" @keydown.enter="sendOtp" maxlength="13" inputmode="tel" autocomplete="tel-national" />
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:20px;height:48px" @click="sendOtp" :disabled="loading">
+            {{ loading ? 'Gönderiliyor…' : 'WhatsApp Kodu Gönder' }}
+          </button>
+          <div class="auth-divider"><span>veya</span></div>
+          <div style="text-align:center">
+            <span style="font-size:14px;color:var(--ink-500)">Hesabınız yok mu? </span>
+            <button class="auth-link" @click="$router.push('/auth/register')">Kayıt Olun</button>
           </div>
         </div>
-        <button class="btn btn-primary" style="width:100%;margin-top:20px;height:48px" @click="sendOtp" :disabled="loading">
-          {{ loading ? 'Gönderiliyor…' : 'WhatsApp Kodu Gönder' }}
-        </button>
-        <div class="auth-divider"><span>veya</span></div>
-        <div style="text-align:center">
-          <span style="font-size:14px;color:var(--ink-500)">Hesabınız yok mu? </span>
-          <button class="auth-link" @click="$router.push('/auth/register')">Kayıt Olun</button>
-        </div>
-      </div>
 
-      <!-- OTP step -->
-      <div v-if="step === 'otp'" class="fade-up">
-        <div class="auth-title">Kodu Girin</div>
-        <div class="auth-sub" style="margin-bottom:8px">WhatsApp'a gönderilen 4 haneli kodu girin.</div>
-        <div style="font-size:13px;color:var(--teal-700);font-weight:600;margin-bottom:4px">+{{ otpPhone }}</div>
-        <div class="otp-row" @paste="handleOtpPaste">
-          <input v-for="(_, i) in otp" :key="i" :ref="el => { if (el) otpRefs[i] = el as HTMLInputElement }"
-            :class="['otp-input', { filled: otp[i] }]" maxlength="1" inputmode="numeric" autocomplete="one-time-code" :value="otp[i]"
-            @input="handleOtpChange(i, ($event.target as HTMLInputElement).value)"
-            @keydown="(e) => handleOtpKey(i, e)" />
+        <!-- OTP step -->
+        <div v-else key="otp" class="auth-step-body">
+          <div class="auth-title">Kodu Girin</div>
+          <div class="auth-sub" style="margin-bottom:8px">WhatsApp'a gönderilen 4 haneli kodu girin.</div>
+          <div style="font-size:13px;color:var(--teal-700);font-weight:600;margin-bottom:4px">+{{ otpPhone }}</div>
+          <div class="otp-row" @paste="handleOtpPaste">
+            <input v-for="(_, i) in otp" :key="i" :ref="el => { if (el) otpRefs[i] = el as HTMLInputElement }"
+              :class="['otp-input', { filled: otp[i] }]" maxlength="1" inputmode="numeric" autocomplete="one-time-code" :value="otp[i]"
+              @input="handleOtpChange(i, ($event.target as HTMLInputElement).value)"
+              @keydown="(e) => handleOtpKey(i, e)" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;height:48px" @click="verifyOtp" :disabled="loading">
+            {{ loading ? 'Doğrulanıyor…' : 'Giriş Yap' }}
+          </button>
+          <div style="text-align:center;margin-top:16px">
+            <button class="auth-link" @click="otp=['','','','']; step='phone'">← Numarayı Değiştir</button>
+            <span style="color:var(--ink-300);margin:0 10px">·</span>
+            <button class="auth-link" @click="sendOtp" :disabled="loading">Tekrar Gönder</button>
+          </div>
         </div>
-        <button class="btn btn-primary" style="width:100%;height:48px" @click="verifyOtp" :disabled="loading">
-          {{ loading ? 'Doğrulanıyor…' : 'Giriş Yap' }}
-        </button>
-        <div style="text-align:center;margin-top:16px">
-          <button class="auth-link" @click="otp=['','','','']; step='phone'">← Numarayı Değiştir</button>
-          <span style="color:var(--ink-300);margin:0 10px">·</span>
-          <button class="auth-link" @click="sendOtp" :disabled="loading">Tekrar Gönder</button>
-        </div>
-      </div>
+      </Transition>
     </div>
   </div>
 </template>
@@ -72,6 +71,12 @@ import { nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { checkDoctorExists, sendOtpAction, verifyOtpAction, getDoctorByPhone } from '@/actions/doctorActions'
 import { setDoctorSession } from '@/composables/useDoctor'
+import GlassSelect from '@/components/ui/GlassSelect.vue'
+
+const COUNTRY_OPTIONS = [
+  { value: '964', label: '+964', badge: 'IQ', hint: 'Irak' },
+  { value: '90', label: '+90', badge: 'TR', hint: 'Türkiye' },
+]
 
 const route = useRoute()
 const router = useRouter()

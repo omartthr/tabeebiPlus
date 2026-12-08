@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\DoctorWhatsAppService;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Laravel\Sanctum\HasApiTokens;
@@ -11,6 +12,8 @@ class DoctorRegistration extends Authenticatable
     use HasApiTokens, HasUuids;
 
     protected $table = 'doctor_registrations';
+
+    protected bool $shouldNotifyApproved = false;
 
     protected static function boot()
     {
@@ -54,6 +57,18 @@ class DoctorRegistration extends Authenticatable
                 ]);
 
                 $model->doctors_id = $doctor->id;
+                $model->shouldNotifyApproved = true;
+            }
+        });
+
+        static::saved(function ($model) {
+            if ($model->shouldNotifyApproved) {
+                $model->shouldNotifyApproved = false;
+                app(DoctorWhatsAppService::class)->sendRegistrationNotification(
+                    $model->phone,
+                    $model->name,
+                    'approved'
+                );
             }
         });
     }

@@ -1,7 +1,8 @@
 <template>
   <div class="map-picker-wrap">
-    <div ref="mapRef" style="height:240px;border-radius:14px;border:1.5px solid var(--ink-200);overflow:hidden;background:#f8f9fa;">
-      <div v-if="!isLoaded" style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink-400);font-size:14px;">
+    <div style="position:relative;height:240px;border-radius:14px;border:1.5px solid var(--ink-200);overflow:hidden;background:#0a2531;">
+      <div ref="mapRef" style="width:100%;height:100%;" />
+      <div v-if="!isLoaded" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-400);font-size:14px;pointer-events:none;">
         Google Haritalar yükleniyor...
       </div>
     </div>
@@ -69,6 +70,7 @@ function initMap() {
   map.addListener('click', (e: any) => {
     const clickedLat = e.latLng.lat()
     const clickedLng = e.latLng.lng()
+    const fallbackAddr = `${clickedLat.toFixed(5)}, ${clickedLng.toFixed(5)}`
 
     if (marker) marker.setMap(null)
     marker = new window.google.maps.Marker({
@@ -77,14 +79,19 @@ function initMap() {
       animation: window.google.maps.Animation.DROP,
     })
 
-    geocoder?.geocode({ location: e.latLng }, (results, status) => {
-      let addr = `${clickedLat.toFixed(5)}, ${clickedLng.toFixed(5)}`
-      if (status === 'OK' && results && results[0]) {
-        addr = results[0].formatted_address
-      }
-      address.value = addr
-      props.onChange(clickedLat, clickedLng, addr)
-    })
+    address.value = fallbackAddr
+    props.onChange(clickedLat, clickedLng, fallbackAddr)
+
+    try {
+      geocoder?.geocode({ location: e.latLng }, (results, status) => {
+        if (status === 'OK' && results && results[0]) {
+          address.value = results[0].formatted_address
+          props.onChange(clickedLat, clickedLng, results[0].formatted_address)
+        }
+      })
+    } catch {
+      // Fallback coordinates are already saved above.
+    }
   })
 }
 

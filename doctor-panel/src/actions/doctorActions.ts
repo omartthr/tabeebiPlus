@@ -71,6 +71,7 @@ export async function registerDoctor(doctorData: any) {
       surname: doctorData.surname,
       specialty: doctorData.specialty,
       clinic_name: doctorData.clinic_name,
+      birth_date: doctorData.birth_date ?? null,
       location_address: doctorData.location_address,
       location_lat: doctorData.location_lat,
       location_lng: doctorData.location_lng,
