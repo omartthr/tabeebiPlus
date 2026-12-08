@@ -51,8 +51,10 @@ liquid-glass.app .main {
   scrollbar-color: rgba(255,255,255,.42) transparent;
 }
 
-.panel-page-enter-active { transition: opacity .2s ease-out, transform .2s ease-out; }
-.panel-page-enter-from { opacity: .65; transform: translateY(8px); }
+.panel-page-enter-active { transition: opacity .2s ease-out; }
+.panel-page-enter-from { opacity: .65; }
+liquid-glass.app .fade-up { animation: glassFadeIn .26s ease both; }
+@keyframes glassFadeIn { from { opacity: 0; } to { opacity: 1; } }
 liquid-glass.app .sb-item,
 liquid-glass.app button { transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
 liquid-glass.app button:active,
@@ -64,18 +66,19 @@ liquid-glass.app .sb-item:active { transform: scale(.97); }
 }
 
 liquid-glass.app [glass] {
-  --glass-tint: rgba(13, 31, 52, .25);
-  --glass-frost: .16;
-  --glass-depth: 1.15;
-  --glass-ior: 1.45;
-  --glass-chroma: .014;
+  --glass-tint: rgba(10, 28, 44, .28);
+  --glass-frost: .26;
+  --glass-depth: .38;
+  --glass-dome: .35;
+  --glass-ior: 1.24;
+  --glass-chroma: .006;
   --glass-pull: 0;
-  --glass-press: 1.012;
-  --glass-shadow: .45;
+  --glass-press: 1;
+  --glass-shadow: .42;
   position: relative;
-  border-radius: 30px;
-  border: 1px solid rgba(255,255,255,.24);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.48), inset 0 0 0 1px rgba(255,255,255,.06), 0 18px 40px -22px rgba(0,0,0,.58);
+  border-radius: 26px;
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 18px 40px -20px rgba(0,0,0,.54);
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
