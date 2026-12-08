@@ -15,6 +15,7 @@
         <div :class="['step-dot', step === 'otp' ? 'active' : '']" />
       </div>
 
+      <div v-if="registeredNotice" class="auth-success">{{ registeredNotice }}</div>
       <div v-if="error" class="auth-error">{{ error }}</div>
 
       <!-- Phone step -->
@@ -68,21 +69,27 @@
 
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { checkDoctorExists, sendOtpAction, verifyOtpAction, getDoctorByPhone } from '@/actions/doctorActions'
 import { setDoctorSession } from '@/composables/useDoctor'
 
+const route = useRoute()
 const router = useRouter()
 
 type Step = 'phone' | 'otp'
-const step        = ref<Step>('phone')
-const countryCode = ref('964')
-const phone       = ref('')
-const otpPhone    = ref('')
-const otp         = ref(['', '', '', ''])
-const loading     = ref(false)
-const error       = ref('')
-const otpRefs     = ref<HTMLInputElement[]>([])
+const step             = ref<Step>('phone')
+const countryCode      = ref('964')
+const phone            = ref('')
+const otpPhone         = ref('')
+const otp              = ref(['', '', '', ''])
+const loading          = ref(false)
+const error            = ref('')
+const registeredNotice = ref(
+  route.query.registered === '1'
+    ? 'Başvurunuz alındı. Onaylandıktan sonra telefon numaranızla giriş yapabilirsiniz.'
+    : ''
+)
+const otpRefs          = ref<HTMLInputElement[]>([])
 
 function handleOtpChange(i: number, val: string) {
   const d = val.replace(/\D/g, '').slice(-1)

@@ -75,8 +75,25 @@
 .auth-page .btn-primary:hover { background: #eaf9f8; transform: translateY(-1px); }
 .auth-page .btn-primary:active { transform: scale(.985); }
 .auth-page .btn-primary:disabled { opacity: .58; transform: none; }
+.auth-page .btn-outline {
+  color: #fff;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 16px;
+}
+.auth-page .btn-outline:hover { background: rgba(255,255,255,.18); }
 .auth-page .auth-link { color: #d1fbf5; }
 .auth-page .auth-error { color: #fff; background: rgba(150,37,44,.55); border: 1px solid rgba(255,164,169,.35); }
+.auth-page .auth-success {
+  color: #e6fffb;
+  background: rgba(16,118,108,.48);
+  border: 1px solid rgba(141,231,220,.42);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
 .auth-page .map-address { color: #ecfaf9; background: rgba(7,45,53,.5); border-color: rgba(255,255,255,.22); }
 @media (max-width: 600px) {
   .auth-page { align-items: flex-start; padding: 16px; }

@@ -39,6 +39,11 @@ class DoctorOtpRegistrationTest extends TestCase
             $table->json('schedule')->nullable();
             $table->timestamps();
         });
+        Schema::create('doctor_schedules', function (Blueprint $table) {
+            $table->uuid('doctor_registration_id')->primary();
+            $table->json('schedule')->nullable();
+            $table->dateTime('updated_at')->nullable();
+        });
         Schema::create('doctor_registrations', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('phone')->unique();
@@ -138,7 +143,10 @@ class DoctorOtpRegistrationTest extends TestCase
             'specialty' => 'Dental',
             'status' => 'pending',
         ]);
-        DoctorRegistration::where('id', $reg->id)->update(['status' => 'approved', 'doctors_id' => null]);
+        DoctorRegistration::where('id', $reg->id)->update([
+            'status' => 'approved',
+            'doctors_id' => '00000000-0000-0000-0000-000000000001',
+        ]);
 
         $this->getJson('/api/doctor-panel/auth/check?phone=' . $orphanedPhone)
             ->assertStatus(404);
@@ -148,7 +156,29 @@ class DoctorOtpRegistrationTest extends TestCase
             'purpose' => 'login',
         ])->assertStatus(404);
 
-        // 3. Kayıtlı doktor /send-otp (register) çağırırsa 409 dönmeli
+        // 3. DB'den manuel approved yapılmış (doctors_id null) doktor: profili otomatik oluşturup 200 dönmeli
+        $manualApprovedPhone = '905378569443';
+        $manualReg = DoctorRegistration::create([
+            'phone' => $manualApprovedPhone,
+            'name' => 'Manual',
+            'surname' => 'Approved',
+            'specialty' => 'Dental',
+            'status' => 'pending',
+        ]);
+        DoctorRegistration::where('id', $manualReg->id)->update([
+            'status' => 'approved',
+            'doctors_id' => null,
+        ]);
+
+        $this->getJson('/api/doctor-panel/auth/check?phone=' . $manualApprovedPhone)
+            ->assertOk()
+            ->assertJsonPath('status', 'approved');
+
+        $manualReg->refresh();
+        $this->assertNotNull($manualReg->doctors_id);
+        $this->assertDatabaseHas('doctors', ['id' => $manualReg->doctors_id]);
+
+        // 4. Kayıtlı doktor /send-otp (register) çağırırsa 409 dönmeli
         $activePhone = '905378569442';
         DoctorRegistration::create([
             'phone' => $activePhone,

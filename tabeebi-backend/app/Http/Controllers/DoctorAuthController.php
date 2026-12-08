@@ -29,7 +29,10 @@ class DoctorAuthController extends Controller
             return null;
         }
         if ($doctor->status === 'approved') {
-            if (!$doctor->doctors_id || !Doctor::where('id', $doctor->doctors_id)->exists()) {
+            // DB'den manuel approved yapıldığında doctors_id boş kalır; ilk girişte profili otomatik oluştur
+            if (!$doctor->doctors_id) {
+                $doctor->save();
+            } elseif (!Doctor::where('id', $doctor->doctors_id)->exists()) {
                 return null;
             }
         }

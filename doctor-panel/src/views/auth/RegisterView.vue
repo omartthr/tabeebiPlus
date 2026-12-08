@@ -108,7 +108,7 @@
 import { ref, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { sendOtpAction, verifyOtpAction, getDoctorByPhone, registerDoctor } from '@/actions/doctorActions'
-import { setDoctorSession } from '@/composables/useDoctor'
+import { setDoctorSession, clearDoctorSession } from '@/composables/useDoctor'
 import MapPicker from '@/components/MapPicker.vue'
 
 const router = useRouter()
@@ -220,7 +220,7 @@ async function submit() {
     loading.value = false; error.value = 'Kayıt sırasında bir hata oluştu: ' + dbErr; return
   }
   loading.value = false
-  setDoctorSession({ id: inserted.id, phone: otpPhone.value, name: name.value.trim(), surname: surname.value.trim(), specialty: specialty.value, status: 'pending' })
-  router.replace('/auth/pending')
+  clearDoctorSession()
+  await router.replace({ path: '/auth/login', query: { registered: '1' } })
 }
 </script>

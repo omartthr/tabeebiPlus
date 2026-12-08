@@ -89,7 +89,12 @@ function initMap() {
 }
 
 onUnmounted(() => {
-  if (marker) marker.setMap(null)
+  try {
+    if (marker) marker.setMap(null)
+  } catch {
+    // Ignore Google Maps teardown errors on route change.
+  }
+  marker = null
   map = null
 })
 </script>

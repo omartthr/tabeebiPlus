@@ -1,6 +1,6 @@
 <template>
   <template v-if="isAuthRoute">
-    <router-view />
+    <router-view :key="route.path" />
   </template>
   <template v-else>
     <liquid-glass class="app" :backdrop="glassBackdrop" dim=".08">
