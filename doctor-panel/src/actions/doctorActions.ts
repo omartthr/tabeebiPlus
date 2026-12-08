@@ -28,11 +28,11 @@ async function fetchAPI(endpoint: string, options: RequestInit = {}) {
     const data = await res.json().catch(() => null)
     
     if (!res.ok) {
-      return { data: null, error: data?.error || data?.message || `HTTP ${res.status}` }
+      return { data: null, error: data?.error || data?.message || `HTTP ${res.status}`, status: res.status }
     }
-    return { data, error: null }
+    return { data, error: null, status: res.status }
   } catch (err: any) {
-    return { data: null, error: err.message }
+    return { data: null, error: err.message, status: 0 }
   }
 }
 
@@ -40,14 +40,13 @@ async function fetchAPI(endpoint: string, options: RequestInit = {}) {
 // 1. KİMLİK DOĞRULAMA & KAYIT (Auth)
 // ============================================================================
 export async function checkDoctorExists(phone: string) {
-  const { data } = await fetchAPI(`/doctor-panel/auth/check?phone=${encodeURIComponent(phone)}`)
-  return data
+  return await fetchAPI(`/doctor-panel/auth/check?phone=${encodeURIComponent(phone)}`)
 }
 
-export async function sendOtpAction(phone: string, countryCode: string) {
+export async function sendOtpAction(phone: string, purpose: 'login' | 'register' = 'login') {
   return await fetchAPI('/doctor-panel/auth/send-otp', {
     method: 'POST',
-    body: JSON.stringify({ phone })
+    body: JSON.stringify({ phone, purpose })
   })
 }
 
@@ -67,6 +66,7 @@ export async function registerDoctor(doctorData: any) {
     method: 'POST',
     body: JSON.stringify({
       phone: doctorData.phone,
+      registration_token: doctorData.registration_token,
       name: doctorData.name,
       surname: doctorData.surname,
       specialty: doctorData.specialty,

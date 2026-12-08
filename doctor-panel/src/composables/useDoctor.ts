@@ -27,8 +27,14 @@ const previewDoctor: DoctorSession = {
 
 export function getDoctorSession(): DoctorSession | null {
   try {
+    if (!DEV_SKIP_DOCTOR_LOGIN && !localStorage.getItem('tabeebi_doctor_token')) return null
     const raw = localStorage.getItem(SESSION_KEY)
-    return raw ? (JSON.parse(raw) as DoctorSession) : (DEV_SKIP_DOCTOR_LOGIN ? previewDoctor : null)
+    if (raw) {
+      const session = JSON.parse(raw) as DoctorSession
+      if (!DEV_SKIP_DOCTOR_LOGIN && session.id === previewDoctor.id) return null
+      return session
+    }
+    return DEV_SKIP_DOCTOR_LOGIN ? previewDoctor : null
   } catch {
     return DEV_SKIP_DOCTOR_LOGIN ? previewDoctor : null
   }

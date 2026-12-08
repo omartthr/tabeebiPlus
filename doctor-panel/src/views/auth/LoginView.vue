@@ -28,8 +28,8 @@
               <option value="964">🇮🇶 +964</option>
               <option value="90">🇹🇷 +90</option>
             </select>
-            <input class="phone-input" :placeholder="countryCode === '90' ? '532 123 4567' : '750 123 4567'"
-              v-model="phone" @keydown.enter="sendOtp" maxlength="13" inputmode="tel" />
+          <input class="phone-input" :placeholder="countryCode === '90' ? '532 123 4567' : '750 123 4567'"
+              v-model="phone" @keydown.enter="sendOtp" maxlength="13" inputmode="tel" autocomplete="tel-national" />
           </div>
         </div>
         <button class="btn btn-primary" style="width:100%;margin-top:20px;height:48px" @click="sendOtp" :disabled="loading">
@@ -46,10 +46,10 @@
       <div v-if="step === 'otp'" class="fade-up">
         <div class="auth-title">Kodu Girin</div>
         <div class="auth-sub" style="margin-bottom:8px">WhatsApp'a gönderilen 4 haneli kodu girin.</div>
-        <div style="font-size:13px;color:var(--teal-700);font-weight:600;margin-bottom:4px">+{{ phone }}</div>
+        <div style="font-size:13px;color:var(--teal-700);font-weight:600;margin-bottom:4px">+{{ otpPhone }}</div>
         <div class="otp-row" @paste="handleOtpPaste">
           <input v-for="(_, i) in otp" :key="i" :ref="el => { if (el) otpRefs[i] = el as HTMLInputElement }"
-            :class="['otp-input', { filled: otp[i] }]" maxlength="1" inputmode="numeric" :value="otp[i]"
+            :class="['otp-input', { filled: otp[i] }]" maxlength="1" inputmode="numeric" autocomplete="one-time-code" :value="otp[i]"
             @input="handleOtpChange(i, ($event.target as HTMLInputElement).value)"
             @keydown="(e) => handleOtpKey(i, e)" />
         </div>
@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { checkDoctorExists, sendOtpAction, verifyOtpAction, getDoctorByPhone } from '@/actions/doctorActions'
 import { setDoctorSession } from '@/composables/useDoctor'
@@ -78,6 +78,7 @@ type Step = 'phone' | 'otp'
 const step        = ref<Step>('phone')
 const countryCode = ref('964')
 const phone       = ref('')
+const otpPhone    = ref('')
 const otp         = ref(['', '', '', ''])
 const loading     = ref(false)
 const error       = ref('')
@@ -86,6 +87,7 @@ const otpRefs     = ref<HTMLInputElement[]>([])
 function handleOtpChange(i: number, val: string) {
   const d = val.replace(/\D/g, '').slice(-1)
   otp.value[i] = d
+  if (otpRefs.value[i]) otpRefs.value[i].value = d
   if (d && i < 3) otpRefs.value[i + 1]?.focus()
 }
 
@@ -95,26 +97,34 @@ function handleOtpKey(i: number, e: KeyboardEvent) {
 
 function handleOtpPaste(e: ClipboardEvent) {
   const digits = e.clipboardData?.getData('text').replace(/\D/g, '').slice(0, 4) ?? ''
-  if (digits.length === 4) { otp.value = digits.split(''); otpRefs.value[3]?.focus() }
+  if (digits.length === 4) { e.preventDefault(); otp.value = digits.split(''); otpRefs.value[3]?.focus() }
 }
 
 async function sendOtp() {
   error.value = ''
   const clean = phone.value.replace(/\D/g, '').replace(/^0/, '')
-  if (clean.length < 9) { error.value = 'Geçerli bir telefon numarası girin.'; return }
-  const fullPhone = countryCode.value + clean
+  if (step.value === 'phone' && clean.length < 9) { error.value = 'Geçerli bir telefon numarası girin.'; return }
+  const fullPhone = step.value === 'otp' ? otpPhone.value : countryCode.value + clean
+  if (loading.value) return
   loading.value = true
-  const doc = await checkDoctorExists(fullPhone)
-  if (!doc) {
-    loading.value = false
-    error.value = 'Bu numaraya ait bir doktor kaydı bulunamadı. Lütfen önce kayıt olun.'
-    return
+  if (step.value === 'phone') {
+    const { data: doc, error: checkErr, status } = await checkDoctorExists(fullPhone)
+    if (!doc) {
+      loading.value = false
+      error.value = status === 404
+        ? (checkErr || 'Bu numaraya ait bir doktor kaydı bulunamadı. Lütfen önce kayıt olun.')
+        : (checkErr || 'Doktor kaydı kontrol edilemedi. Lütfen tekrar deneyin.')
+      return
+    }
   }
-  const { error: fnErr } = await sendOtpAction(fullPhone, countryCode.value)
+  const { error: fnErr } = await sendOtpAction(fullPhone, 'login')
   loading.value = false
-  if (fnErr) { error.value = 'Kod gönderilemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.'; return }
-  phone.value = fullPhone
+  if (fnErr) { error.value = fnErr; return }
+  otpPhone.value = fullPhone
+  otp.value = ['', '', '', '']
   step.value = 'otp'
+  await nextTick()
+  otpRefs.value[0]?.focus()
 }
 
 async function verifyOtp() {
@@ -122,14 +132,14 @@ async function verifyOtp() {
   const code = otp.value.join('')
   if (code.length < 4) { error.value = '4 haneli kodu girin.'; return }
   loading.value = true
-  const { data: verifyData, error: verifyErr } = await verifyOtpAction(phone.value, code)
+  const { data: verifyData, error: verifyErr } = await verifyOtpAction(otpPhone.value, code)
   if (verifyErr || !verifyData?.valid) {
     loading.value = false; error.value = 'Kod hatalı veya süresi dolmuş.'; return
   }
   let doc = verifyData?.doctor
-  if (!doc) doc = await getDoctorByPhone(phone.value)
+  if (!doc) doc = await getDoctorByPhone(otpPhone.value)
   if (!doc) { router.replace('/auth/register'); return }
-  setDoctorSession({ id: doc.id, phone: phone.value, name: doc.name, surname: doc.surname, specialty: doc.specialty, status: doc.status })
+  setDoctorSession({ id: doc.id, phone: otpPhone.value, name: doc.name, surname: doc.surname, specialty: doc.specialty, status: doc.status })
   if (doc.status === 'approved') router.replace('/dashboard')
   else router.replace('/auth/pending')
 }
